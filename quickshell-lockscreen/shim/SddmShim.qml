@@ -96,45 +96,68 @@ Item {
         signal loginFailed()
         signal loginSucceeded()
 
+        // The user argument is ignored: a lock screen only ever unlocks for the
+        // user it runs as (PamContext's default when no user is set).
         function login(user, password, sessionIndex) {
-            pam.user = user;
+            if (!password) return;
+            // A new password replaces one still being checked.
+            if (pam.active) pam.abort();
             pam.pendingPassword = password;
+            pamWatchdog.restart();
+            pam.start();
+            // start() fails without a signal, e.g. when /etc/pam.d/qylock is missing.
             if (!pam.active) {
-                pam.start();
-            } else if (pam.responseRequired) {
-                pam.deliver();
+                pam.pendingPassword = "";
+                pamWatchdog.stop();
+                console.error("PAM didn't start: is the qylock PAM service installed?");
+                loginFailed();
             }
         }
 
-        function reboot() { Quickshell.execDetached(["bash", "-c", "if [ -d /run/systemd/system ]; then systemctl reboot; else loginctl reboot; fi"]); }
-        function suspend() { Quickshell.execDetached(["bash", "-c", "if [ -d /run/systemd/system ]; then systemctl suspend; else loginctl suspend; fi"]); }
-        function powerOff() { Quickshell.execDetached(["bash", "-c", "if [ -d /run/systemd/system ]; then systemctl poweroff; else loginctl poweroff; fi"]); }
+        function reboot() { Quickshell.execDetached(["systemctl", "reboot"]); }
+        function suspend() { Quickshell.execDetached(["systemctl", "suspend"]); }
+        function powerOff() { Quickshell.execDetached(["systemctl", "poweroff"]); }
     }
 
     PamContext {
         id: pam
+        config: "qylock"
         property string pendingPassword: ""
 
-        function deliver() {
-            if (pendingPassword !== "") {
-                var password = pendingPassword;
-                pendingPassword = "";
-                respond(password);
-            }
-        }
-
         onResponseRequiredChanged: {
-            if (responseRequired) deliver();
+            if (!responseRequired) return;
+            if (pendingPassword === "") {
+                // A second prompt (e.g. an expired password asking for a new
+                // one): nothing to answer it with.
+                console.warn("PAM asked for more than the password:", message);
+                abort();
+                pamWatchdog.stop();
+                shim.sddm.loginFailed();
+                return;
+            }
+            var password = pendingPassword;
+            pendingPassword = "";
+            respond(password);
         }
 
+        // Errors also end here, as PamResult.Error.
         onCompleted: (result) => {
-            if (result === PamResult.Success) {
-                shim.sddm.loginSucceeded();
-                Quickshell.execDetached(["loginctl", "unlock-session"]);
-                // Notify success handlers
-            } else {
-                shim.sddm.loginFailed();
-            }
+            pamWatchdog.stop();
+            pendingPassword = "";
+            if (result === PamResult.Success) shim.sddm.loginSucceeded();
+            else shim.sddm.loginFailed();
+        }
+    }
+
+    Timer {
+        id: pamWatchdog
+        interval: 30000
+        onTriggered: {
+            if (!pam.active) return;
+            console.warn("PAM didn't answer within 30 s");
+            pam.abort();
+            pam.pendingPassword = "";
+            shim.sddm.loginFailed();
         }
     }
 

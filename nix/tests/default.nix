@@ -10,5 +10,6 @@ let
 in
 pkgs.lib.genAttrs [
   "lifecycle"
+  "pam"
   "unlock"
 ] test
