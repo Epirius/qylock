@@ -6,6 +6,7 @@
   qt6,
   coreutils,
   systemd,
+  util-linux,
   # Fonts that can't be committed, by theme: { star-rail = [ ./font.ttf ]; }.
   # Each theme loads the first font in its font/ folder.
   fonts ? { },
@@ -55,6 +56,7 @@ stdenvNoCC.mkDerivation {
           quickshell
           coreutils
           systemd
+          util-linux
         ]
       } \
       --prefix QML2_IMPORT_PATH : ${lib.makeSearchPath "lib/qt-6/qml" qtModules} \

@@ -28,8 +28,12 @@ fi
 echo "Locking with Quickshell using theme: $QS_THEME"
 echo "Theme path: $QS_THEME_PATH"
 
-# Process cleanup
-killall -9 hyprlock swaylock wlogout 2>/dev/null || true
+# One lock at a time: Hyprland lets a second lock client take the session
+# over without telling the first. Quickshell inherits the lock (fd 9).
+exec 9>"${XDG_RUNTIME_DIR:?}/qylock.lock"
+if ! flock -n 9; then
+    echo "Another qylock is running"
+    exit 0
+fi
 
-# Execute lock
 exec quickshell -p "$DIR/lock_shell.qml"

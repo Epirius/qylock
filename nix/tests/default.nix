@@ -8,4 +8,7 @@ let
       testScript = builtins.readFile ./lib.py + builtins.readFile (./. + "/${name}.py");
     };
 in
-pkgs.lib.genAttrs [ "unlock" ] test
+pkgs.lib.genAttrs [
+  "lifecycle"
+  "unlock"
+] test

@@ -5,7 +5,10 @@ from datetime import timedelta
 
 def alice(cmd: str) -> str:
     """A shell command run as alice inside her Hyprland session."""
-    env = "export XDG_RUNTIME_DIR=/run/user/1000 WAYLAND_DISPLAY=wayland-1;"
+    env = (
+        "export XDG_RUNTIME_DIR=/run/user/1000 WAYLAND_DISPLAY=wayland-1"
+        " HYPRLAND_INSTANCE_SIGNATURE=$(ls /run/user/1000/hypr | head -1);"
+    )
     return f"su - alice -c {shlex.quote(env + ' ' + cmd)}"
 
 

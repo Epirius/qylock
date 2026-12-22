@@ -23,7 +23,12 @@
     })
   '';
 
-  environment.systemPackages = [ qylock ];
+  # hyprlock: another lock client, to take the session over.
+  environment.systemPackages = [
+    qylock
+    pkgs.hyprlock
+  ];
+  security.pam.services.hyprlock = { };
   security.pam.services.qylock = { };
   fonts.packages = [ pkgs.dejavu_fonts ];
 
