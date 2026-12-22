@@ -25,7 +25,7 @@ stdenvNoCC.mkDerivation {
   src = lib.fileset.toSource {
     root = ../.;
     fileset = lib.fileset.unions [
-      ../quickshell-lockscreen
+      ../lock
       ../themes
     ];
   };
@@ -36,7 +36,7 @@ stdenvNoCC.mkDerivation {
     runHook preInstall
 
     mkdir -p $out/share/qylock $out/bin
-    cp -r quickshell-lockscreen themes $out/share/qylock/
+    cp -r lock themes $out/share/qylock/
     chmod -R u+w $out/share/qylock/themes
 
     ${lib.concatStrings (
@@ -50,7 +50,7 @@ stdenvNoCC.mkDerivation {
     )}
 
     # Video needs Qt Multimedia's backend plugin, not only its QML module.
-    makeWrapper $out/share/qylock/quickshell-lockscreen/lock.sh $out/bin/qylock \
+    makeWrapper $out/share/qylock/lock/qylock $out/bin/qylock \
       --prefix PATH : ${
         lib.makeBinPath [
           quickshell

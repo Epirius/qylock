@@ -8,9 +8,9 @@ PAM services.
 
 ## Layout
 
-- `quickshell-lockscreen/`: the lock screen. `lock.sh` starts Quickshell on
-  `lock_shell.qml`, which holds the Wayland session lock (`ext-session-lock-v1`)
-  and loads a theme on every screen.
+- `lock/`: the lock screen. `qylock` starts Quickshell on `shell.qml`, which
+  holds the Wayland session lock (`ext-session-lock-v1`) and loads a theme on
+  every screen.
 - `themes/<name>/`: one theme each (`Main.qml`, `theme.conf`, its background
   and `font/`). `clockwork/` holds three variants.
 

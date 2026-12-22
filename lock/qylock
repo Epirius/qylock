@@ -36,4 +36,4 @@ if ! flock -n 9; then
     exit 0
 fi
 
-exec quickshell -p "$DIR/lock_shell.qml"
+exec quickshell -p "$DIR/shell.qml"
