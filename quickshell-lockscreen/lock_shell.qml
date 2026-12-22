@@ -16,11 +16,9 @@ ShellRoot {
     readonly property var userModel: sddmShim.userModel
     readonly property var sessionModel: sddmShim.sessionModel
     readonly property var keyboard: sddmShim.keyboard
-    readonly property bool isWayland: Quickshell.env("XDG_SESSION_TYPE") === "wayland"
     property bool authenticated: false
     property bool sessionLocked: true
-    property bool isTesting: Quickshell.env("QS_TESTING") === "1"
-    readonly property string exitOverlay: isWayland ? (sddmShim.config.exitOverlay || "") : ""
+    readonly property string exitOverlay: sddmShim.config.exitOverlay || ""
     property bool exiting: false
     signal playExit()
 
@@ -123,64 +121,27 @@ ShellRoot {
         }
     }
 
-    Loader {
-        id: waylandLoader
-        active: shellRoot.isWayland
-        sourceComponent: Component {
-            WlSessionLock {
-                id: lock
-                locked: shellRoot.sessionLocked
-                surface: Component {
-                    WlSessionLockSurface {
-                        color: "black"
-                        
-                        // Absorb unhandled gestures
-                        PinchHandler { target: null }
-                        WheelHandler { target: null }
-                        
-                        MouseArea {
-                            anchors.fill: parent
-                            acceptedButtons: Qt.AllButtons
-                            hoverEnabled: true
-                            onWheel: (wheel) => { wheel.accepted = true }
-                        }
-
-                        Loader {
-                            anchors.fill: parent
-                            sourceComponent: themeComponent
-                        }
-                    }
+    WlSessionLock {
+        id: lock
+        locked: shellRoot.sessionLocked
+        surface: Component {
+            WlSessionLockSurface {
+                color: "black"
+                
+                // Absorb unhandled gestures
+                PinchHandler { target: null }
+                WheelHandler { target: null }
+                
+                MouseArea {
+                    anchors.fill: parent
+                    acceptedButtons: Qt.AllButtons
+                    hoverEnabled: true
+                    onWheel: (wheel) => { wheel.accepted = true }
                 }
-            }
-        }
-    }
 
-    Loader {
-        id: x11Loader
-        active: !shellRoot.isWayland
-        sourceComponent: Component {
-            Variants {
-                model: Quickshell.screens
-                delegate: Window {
-                    id: window
-                    required property var modelData
-                    screen: modelData
-                    width: isTesting ? 1280 : screen.width
-                    height: isTesting ? 720 : screen.height
-                    visible: shellRoot.sessionLocked
-                    visibility: isTesting ? Window.Windowed : Window.FullScreen
-                    
-                    onClosing: (close) => {
-                        close.accepted = shellRoot.authenticated || shellRoot.isTesting;
-                    }
-                    
-                    flags: Qt.WindowStaysOnTopHint | Qt.FramelessWindowHint | Qt.MaximizeUsingFullscreenGeometryHint
-                    color: "black"
-
-                    Loader {
-                        anchors.fill: parent
-                        sourceComponent: themeComponent
-                    }
+                Loader {
+                    anchors.fill: parent
+                    sourceComponent: themeComponent
                 }
             }
         }
