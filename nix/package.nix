@@ -1,0 +1,72 @@
+{
+  lib,
+  stdenvNoCC,
+  makeWrapper,
+  quickshell,
+  qt6,
+  coreutils,
+  systemd,
+  # Fonts that can't be committed, by theme: { star-rail = [ ./font.ttf ]; }.
+  # Each theme loads the first font in its font/ folder.
+  fonts ? { },
+}:
+let
+  qtModules = with qt6; [
+    qt5compat
+    qtmultimedia
+    qtsvg
+  ];
+in
+stdenvNoCC.mkDerivation {
+  pname = "qylock";
+  version = "0-unstable";
+
+  src = lib.fileset.toSource {
+    root = ../.;
+    fileset = lib.fileset.unions [
+      ../quickshell-lockscreen
+      ../themes
+    ];
+  };
+
+  nativeBuildInputs = [ makeWrapper ];
+
+  installPhase = ''
+    runHook preInstall
+
+    mkdir -p $out/share/qylock $out/bin
+    cp -r quickshell-lockscreen themes $out/share/qylock/
+    chmod -R u+w $out/share/qylock/themes
+
+    ${lib.concatStrings (
+      lib.mapAttrsToList (theme: files: ''
+        [ -d $out/share/qylock/themes/${theme} ] || { echo "fonts: no theme ${theme}"; exit 1; }
+        mkdir -p $out/share/qylock/themes/${theme}/font
+        ${lib.concatMapStrings (f: ''
+          cp ${f} "$out/share/qylock/themes/${theme}/font/${baseNameOf f}"
+        '') files}
+      '') fonts
+    )}
+
+    # Video needs Qt Multimedia's backend plugin, not only its QML module.
+    makeWrapper $out/share/qylock/quickshell-lockscreen/lock.sh $out/bin/qylock \
+      --prefix PATH : ${
+        lib.makeBinPath [
+          quickshell
+          coreutils
+          systemd
+        ]
+      } \
+      --prefix QML2_IMPORT_PATH : ${lib.makeSearchPath "lib/qt-6/qml" qtModules} \
+      --prefix QT_PLUGIN_PATH : ${lib.makeSearchPath "lib/qt-6/plugins" qtModules}
+
+    runHook postInstall
+  '';
+
+  meta = {
+    description = "A Quickshell lock screen with animated themes, for Hyprland";
+    license = lib.licenses.gpl3Only;
+    mainProgram = "qylock";
+    platforms = lib.platforms.linux;
+  };
+}
