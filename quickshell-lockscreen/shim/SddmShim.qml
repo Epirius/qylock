@@ -1,6 +1,5 @@
 import QtQuick
 import Quickshell
-import Quickshell.Io
 import Quickshell.Services.Pam
 
 Item {
@@ -84,75 +83,8 @@ Item {
             if (!item) return "";
             return item.name;
         }
-        Component.onCompleted: {
-            // Initial session placeholder
-            append({ name: "Session", file: "" });
-        }
-    }
-
-    // Enumerate system sessions
-    Process {
-        id: sessionEnumerator
-        command: [
-            "bash", "-c",
-            "for f in /usr/share/wayland-sessions/*.desktop /usr/share/xsessions/*.desktop; do " +
-            "if [ -f \"$f\" ]; then " +
-            "NAME=$(grep -m1 '^Name=' \"$f\" | cut -d'=' -f2); " +
-            "FILE=$(basename \"$f\"); " +
-            "echo \"$NAME|||$FILE\"; " +
-            "fi; done"
-        ]
-
-        stdout: StdioCollector {
-            onStreamFinished: {
-                shim.parseSessions(this.text);
-            }
-        }
-
-        onExited: (exitCode, exitStatus) => {
-            // No sessions fallback
-            if (internalSessionModel.count === 0) {
-                internalSessionModel.append({ name: "Unknown", file: "unknown.desktop" });
-            }
-        }
-    }
-
-    function parseSessions(output) {
-        if (!output || output.trim() === "") {
-            internalSessionModel.clear();
-            internalSessionModel.append({ name: "Session", file: "unknown.desktop" });
-            return;
-        }
-
-        internalSessionModel.clear();
-        var lines = output.trim().split("\n");
-        var currentDesktop = (Quickshell.env("XDG_SESSION_DESKTOP") || Quickshell.env("DESKTOP_SESSION") || "").toLowerCase();
-        var bestIndex = 0;
-        var added = 0;
-
-        for (var i = 0; i < lines.length; i++) {
-            var line = lines[i].trim();
-            if (line === "") continue;
-
-            var parts = line.split("|||");
-            if (parts.length === 2 && parts[0] !== "" && parts[1] !== "") {
-                internalSessionModel.append({ name: parts[0], file: parts[1] });
-                
-                // Match current desktop
-                var fileName = parts[1].toLowerCase();
-                if (currentDesktop !== "" && (fileName.indexOf(currentDesktop) !== -1 || currentDesktop.indexOf(fileName.replace(".desktop", "")) !== -1)) {
-                    bestIndex = added;
-                }
-                added++;
-            }
-        }
-
-        // Fallback for sessions
-        if (added === 0) {
-            internalSessionModel.append({ name: "Unknown", file: "unknown.desktop" });
-        } else {
-            internalSessionModel.lastIndex = bestIndex;
-        }
+        // Themes show a session picker; a lock screen only has this one.
+        Component.onCompleted: append({ name: "Hyprland", file: "hyprland.desktop" })
     }
 
     property var keyboard: QtObject {
@@ -207,5 +139,4 @@ Item {
     }
 
     onThemePathChanged: loadConfig(themePath)
-    Component.onCompleted: sessionEnumerator.running = true
 }
