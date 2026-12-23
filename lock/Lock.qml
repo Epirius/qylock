@@ -1,7 +1,6 @@
 import QtQuick
 import QtMultimedia
 import Quickshell
-import Quickshell.Io
 import Quickshell.Services.Pam
 
 // What a theme gets as `lock`:
@@ -12,7 +11,6 @@ import Quickshell.Services.Pam
 //   lock.failed()          signal: wrong, or the check failed
 //   lock.busy              a password is being checked
 //   lock.user              the login name, what themes show
-//   lock.config            theme.conf's keys, as strings
 //   lock.background        the theme's bg.mp4, looped, cropped to fill:
 //                          `Loader { sourceComponent: lock.background }`
 //   lock.fingerprint       .enabled, .status (off, listening, failed,
@@ -27,7 +25,6 @@ Scope {
     property bool preview: false
 
     readonly property string user: Quickshell.env("USER") || ""
-    readonly property var config: parse(themeConf.text())
     readonly property bool busy: pam.active
     readonly property var fingerprint: fprint
 
@@ -90,26 +87,6 @@ Scope {
         pam.nextPassword = "";
         fprint.stop();
         succeeded();
-    }
-
-    // theme.conf: key=value lines; sections and comments are skipped.
-    function parse(text) {
-        const result = {};
-        for (let line of text.split("\n")) {
-            line = line.trim();
-            if (line === "" || line.startsWith("[") || line.startsWith("#")) continue;
-            const eq = line.indexOf("=");
-            if (eq > 0) result[line.substring(0, eq).trim()] = line.substring(eq + 1).trim();
-        }
-        return result;
-    }
-
-    // Read before the theme loads: themes use config while they're created.
-    FileView {
-        id: themeConf
-        path: root.themePath ? root.themePath + "/theme.conf" : ""
-        blockLoading: true
-        printErrors: false
     }
 
     // The user is the one we run as: PamContext's default when none is set.
