@@ -2,7 +2,6 @@ import QtQuick
 import QtQuick.Window
 import Qt5Compat.GraphicalEffects
 import Qt.labs.folderlistmodel
-import SddmComponents 2.0
 
 Rectangle {
     // Wayland Cursor Fix
@@ -17,14 +16,8 @@ Rectangle {
     height: Screen.height
     color: "#0d1018"
 
-    // Quickshell
-    property bool isQuickshell: typeof sddm === "undefined" || sddm.hostName === undefined
-
     // State
-    property int sessionIndex: (typeof sessionModel !== "undefined" && sessionModel.lastIndex >= 0) ? sessionModel.lastIndex : 0
-    property int userIndex: (typeof userModel !== "undefined" && userModel.lastIndex >= 0) ? userModel.lastIndex : 0
     property real ui: 0
-    property string displayUserName: ""
 
     // Colors
     readonly property color sakuraPink:    "#d4849e"
@@ -32,8 +25,6 @@ Rectangle {
     readonly property color mistWhite:     "#e8eef2"
     readonly property color slateDeep:     "#1a1f2e"
     readonly property color accentGlow:    "#c8608080"
-
-    TextConstants { id: textConstants }
 
     // Fonts
     FolderListModel {
@@ -44,37 +35,8 @@ Rectangle {
 
     FontLoader { id: orbitron; source: fontFolder.count > 0 ? "font/" + fontFolder.get(0, "fileName") : "" }
 
-    // Models
-    ListView {
-        id: sessionHelper
-        model: typeof sessionModel !== "undefined" ? sessionModel : null
-        currentIndex: root.sessionIndex
-        opacity: 0; width: 100; height: 100; z: -100
-        delegate: Item { property string sName: model.name || "" }
-    }
-
-    ListView {
-        id: userHelper
-        model: typeof userModel !== "undefined" ? userModel : null
-        currentIndex: root.userIndex
-        opacity: 0; width: 100 * s; height: 100 * s; z: -100
-        delegate: Item { property string uName: model.realName || model.name || ""; property string uLogin: model.name || "" }
-    }
-
-    // Auto Focus
-    Timer { interval: 300; running: true; onTriggered: passwordField.forceActiveFocus() }
-
     // Boot
-    Component.onCompleted: {
-        fadeAnim.start()
-        if (userHelper.currentItem && userHelper.currentItem.uName) {
-            root.displayUserName = userHelper.currentItem.uName
-        } else if (typeof userModel !== "undefined" && userModel.lastUser) {
-            root.displayUserName = userModel.lastUser
-        } else {
-            root.displayUserName = "User"
-        }
-    }
+    Component.onCompleted: fadeAnim.start()
     NumberAnimation {
         id: fadeAnim
         target: root; property: "ui"
@@ -246,51 +208,12 @@ Rectangle {
         Text {
             id: userNameText
             anchors.horizontalCenter: parent.horizontalCenter
-            text: root.displayUserName
+            text: lock.realName
             color: root.mistWhite
             font.family: orbitron.name
             font.pixelSize: 18 * s
             font.weight: Font.Light
             font.letterSpacing: 4 * s
-            
-            scale: uMa.containsMouse ? 1.05 : 1.0
-            Behavior on scale { NumberAnimation { duration: 250; easing.type: Easing.OutBack } }
-
-            transform: Translate { id: uTrans; x: 0 }
-
-            MouseArea {
-                id: uMa
-                anchors.fill: parent
-                hoverEnabled: true
-                cursorShape: Qt.PointingHandCursor
-                onClicked: {
-                    if (typeof userModel !== "undefined" && userModel.rowCount() > 0)
-                        uToggleAnim.start()
-                }
-            }
-
-            SequentialAnimation {
-                id: uToggleAnim
-                ParallelAnimation {
-                    NumberAnimation { target: userNameText; property: "opacity"; to: 0; duration: 120; easing.type: Easing.InQuad }
-                    NumberAnimation { target: uTrans; property: "x"; to: 15 * s; duration: 120; easing.type: Easing.InQuad }
-                }
-                ScriptAction { 
-                    script: {
-                        root.userIndex = (root.userIndex + 1) % userModel.rowCount()
-                        if (userHelper.currentItem && userHelper.currentItem.uName) {
-                            root.displayUserName = userHelper.currentItem.uName
-                        } else if (userModel.get(root.userIndex)) {
-                            var u = userModel.get(root.userIndex)
-                            root.displayUserName = u.realName || u.name || "User"
-                        }
-                    } 
-                }
-                ParallelAnimation {
-                    NumberAnimation { target: userNameText; property: "opacity"; to: 1; duration: 180; easing.type: Easing.OutQuad }
-                    NumberAnimation { target: uTrans; property: "x"; to: 0; duration: 180; easing.type: Easing.OutQuad }
-                }
-            }
         }
 
         Item { width: 1 * s; height: 6 * s }
@@ -486,125 +409,16 @@ Rectangle {
         opacity: root.ui
     }
 
-    Item {
-        anchors.bottom: parent.bottom
-        anchors.left: parent.left
-        anchors.right: parent.right
-        anchors.leftMargin: 40 * s
-        anchors.rightMargin: 40 * s
-        height: 42 * s
-        opacity: root.ui * 0.85
-
-        // Session
-        Item {
-            visible: !root.isQuickshell
-            width: sessionSwitchRow.implicitWidth; height: sessionSwitchRow.implicitHeight
-            anchors.left: parent.left; anchors.verticalCenter: parent.verticalCenter
-
-            Row {
-                id: sessionSwitchRow
-                spacing: 8 * s
-                
-                opacity: sMa.containsMouse ? 1.0 : 0.85
-                scale: sMa.containsMouse ? 1.05 : 1.0
-                Behavior on opacity { NumberAnimation { duration: 200 } }
-                Behavior on scale { NumberAnimation { duration: 200; easing.type: Easing.OutBack } }
-                transform: Translate { id: sTrans; x: 0 }
-
-                Text {
-                    text: "✦"
-                    color: root.sakuraPink; font.pixelSize: 8 * s; opacity: 0.6
-                    anchors.verticalCenter: parent.verticalCenter
-                }
-                Text {
-                    id: sessionLabel
-                    text: (typeof sessionModel !== "undefined" && sessionModel.count > root.sessionIndex && root.sessionIndex >= 0)
-                          ? (sessionHelper.currentItem ? sessionHelper.currentItem.sName : "Session") : "Session"
-                    color: "white"; opacity: 0.6
-                    font.family: orbitron.name; font.pixelSize: 11 * s; font.letterSpacing: 1 * s
-                    anchors.verticalCenter: parent.verticalCenter
-                }
-            }
-
-            MouseArea {
-                id: sMa
-                anchors.fill: parent
-                hoverEnabled: true
-                cursorShape: Qt.PointingHandCursor
-                onClicked: {
-                    if (typeof sessionModel !== "undefined" && sessionModel.rowCount() > 0)
-                        sToggleAnim.start()
-                }
-            }
-
-            SequentialAnimation {
-                id: sToggleAnim
-                ParallelAnimation {
-                    NumberAnimation { target: sessionLabel; property: "opacity"; to: 0; duration: 120; easing.type: Easing.InQuad }
-                    NumberAnimation { target: sTrans; property: "x"; to: 10 * s; duration: 120; easing.type: Easing.InQuad }
-                }
-                ScriptAction { script: root.sessionIndex = (root.sessionIndex + 1) % sessionModel.rowCount() }
-                ParallelAnimation {
-                    NumberAnimation { target: sessionLabel; property: "opacity"; to: 0.6; duration: 180; easing.type: Easing.OutQuad }
-                    NumberAnimation { target: sTrans; property: "x"; to: 0; duration: 180; easing.type: Easing.OutQuad }
-                }
-            }
-        }
-
-        // Action
-        Row {
-            anchors.right: parent.right
-            anchors.verticalCenter: parent.verticalCenter
-            spacing: 30 * s
-
-            Repeater {
-                model: [
-                    { label: "Restart",   act: 0 },
-                    { label: "Shut Down", act: 1 }
-                ]
-                delegate: Text {
-                    property var d: modelData
-                    text: d.label
-                    color: "white"; opacity: 0.4
-                    font.family: orbitron.name; font.pixelSize: 11 * s; font.letterSpacing: 1 * s
-
-                    Behavior on opacity { NumberAnimation { duration: 150 } }
-                    scale: pm.containsMouse ? 1.1 : 1.0
-                    Behavior on scale { NumberAnimation { duration: 200; easing.type: Easing.OutBack } }
-
-                    MouseArea {
-                        id: pm
-                        anchors.fill: parent
-                        hoverEnabled: true
-                        cursorShape: Qt.PointingHandCursor
-                        onEntered: parent.opacity = 0.9
-                        onExited:  parent.opacity = 0.4
-                        onClicked: {
-                            if (typeof sddm !== "undefined") {
-                                if (d.act === 0) sddm.reboot()
-                                else             sddm.powerOff()
-                            }
-                        }
-                    }
-                }
-            }
-        }
-    }
-
     Connections {
-        target: typeof sddm !== "undefined" ? sddm : null
-        function onLoginFailed() {
+        target: lock
+        function onFailed() {
             errorMessage.text = "ACCESS DENIED"
-            passwordField.text = ""
-            passwordField.focus = true
             shakeAnim.start()
         }
     }
 
     function doLogin() {
-        if (passwordField.text.length === 0) return
-        var uname = (userHelper.currentItem && userHelper.currentItem.uLogin)
-                    ? userHelper.currentItem.uLogin : (typeof userModel !== "undefined" ? userModel.lastUser : "")
-        if (typeof sddm !== "undefined") sddm.login(uname, passwordField.text, root.sessionIndex)
+        lock.unlock(passwordField.text)
+        passwordField.text = ""
     }
 }
