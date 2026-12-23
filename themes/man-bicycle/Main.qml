@@ -36,8 +36,7 @@ Rectangle {
         spacing: 10 * s
 
         Text {
-            id: clockText
-            text: Qt.formatTime(new Date(), "HH:mm")
+            text: Qt.formatTime(lock.now, "HH:mm")
             color: cWhite
             font.family: mainFont.name
             font.pixelSize: 108 * s
@@ -45,11 +44,10 @@ Rectangle {
             font.letterSpacing: 2 * s
             layer.enabled: true
             layer.effect: Gfx.DropShadow { color: "#22000000"; radius: 14; samples: 21 }
-            Timer { interval: 1000; running: true; repeat: true; onTriggered: clockText.text = Qt.formatTime(new Date(), "HH:mm") }
         }
 
         Text {
-            text: Qt.formatDate(new Date(), "dddd, MMMM d")
+            text: Qt.formatDate(lock.now, "dddd, MMMM d")
             color: cWhite; opacity: 0.7
             font.family: mainFont.name; font.pixelSize: 20 * s
             font.weight: Font.Light; font.letterSpacing: 2 * s

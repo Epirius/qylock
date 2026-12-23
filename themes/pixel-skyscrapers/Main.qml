@@ -33,13 +33,12 @@ Rectangle {
         spacing: 4 * s; opacity: root.ui
         
         Text {
-            id: clk; text: Qt.formatTime(new Date(), "HH:mm")
+            text: Qt.formatTime(lock.now, "HH:mm")
             color: root.sunCream; font.family: pf.name; font.pixelSize: 84 * s; font.letterSpacing: -2 * s
-            Timer { interval: 1000; running: true; repeat: true; onTriggered: clk.text = Qt.formatTime(new Date(), "HH:mm") }
             layer.enabled: true; layer.effect: DropShadow { color: "#aa000000"; radius: 6; samples: 8; horizontalOffset: 2 * s; verticalOffset: 2 * s }
         }
         Text {
-            text: Qt.formatDate(new Date(), "dddd, MMMM d").toUpperCase()
+            text: Qt.formatDate(lock.now, "dddd, MMMM d").toUpperCase()
             color: root.roseUI; font.family: pf.name; font.pixelSize: 12 * s; font.letterSpacing: 4 * s
         }
     }

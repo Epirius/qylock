@@ -60,9 +60,8 @@ Rectangle {
         Row {
             spacing: 20 * s
             Text {
-                id: hT; text: Qt.formatTime(new Date(), "HH")
+                text: Qt.formatTime(lock.now, "HH")
                 color: "white"; font.family: pf.name; font.pixelSize: 100 * s; font.letterSpacing: -5 * s
-                Timer { interval: 60000; running: true; repeat: true; onTriggered: hT.text = Qt.formatTime(new Date(), "HH") }
                 layer.enabled: true; layer.effect: DropShadow { color: "#80000000"; radius: 6; samples: 8; horizontalOffset: 2 * s; verticalOffset: 2 * s }
             }
             
@@ -70,15 +69,14 @@ Rectangle {
             Rectangle { width: 4 * s; height: 80 * s; color: root.signPink; anchors.verticalCenter: parent.verticalCenter; radius: 2 * s }
             
             Text {
-                id: mT; text: Qt.formatTime(new Date(), "mm")
+                text: Qt.formatTime(lock.now, "mm")
                 color: root.signTeal; font.family: pf.name; font.pixelSize: 100 * s; font.letterSpacing: -5 * s
-                Timer { interval: 1000; running: true; repeat: true; onTriggered: mT.text = Qt.formatTime(new Date(), "mm") }
                 layer.enabled: true; layer.effect: DropShadow { color: "#80000000"; radius: 6; samples: 8; horizontalOffset: 2 * s; verticalOffset: 2 * s }
             }
         }
         
         Text {
-            text: Qt.formatDate(new Date(), "dddd, MMMM d").toUpperCase()
+            text: Qt.formatDate(lock.now, "dddd, MMMM d").toUpperCase()
             color: "white"; font.family: pf.name; font.pixelSize: 12 * s; font.letterSpacing: 8 * s
             opacity: 0.8
             layer.enabled: true; layer.effect: DropShadow { color: "#80000000"; radius: 4; samples: 8; horizontalOffset: 1; verticalOffset: 1 }

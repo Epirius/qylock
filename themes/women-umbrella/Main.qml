@@ -47,12 +47,11 @@ Rectangle {
         Column {
             anchors.left: parent.left; spacing: -10 * s
             Text {
-                id: clockText; text: Qt.formatTime(new Date(), "HH:mm")
+                text: Qt.formatTime(lock.now, "HH:mm")
                 color: root.cInk; font.family: mainFont.name; font.pixelSize: 84 * s
-                Timer { interval: 1000; running: true; repeat: true; onTriggered: clockText.text = Qt.formatTime(new Date(), "HH:mm") }
             }
             Text {
-                text: Qt.formatDate(new Date(), "dddd, MMMM d").toLowerCase()
+                text: Qt.formatDate(lock.now, "dddd, MMMM d").toLowerCase()
                 color: root.cSub; font.family: mainFont.name; font.pixelSize: 18 * s; font.letterSpacing: 1 * s
             }
         }

@@ -83,7 +83,7 @@ Rectangle {
                 anchors.verticalCenter: parent.verticalCenter
             }
             Text {
-                text: Qt.formatDate(new Date(), "dddd, MMMM d").toUpperCase()
+                text: Qt.formatDate(lock.now, "dddd, MMMM d").toUpperCase()
                 color: root.cleanWhite
                 font.family: pf.name
                 font.pixelSize: 13 * s
@@ -94,19 +94,12 @@ Rectangle {
         }
 
         Text {
-            id: clockText
-            text: Qt.formatTime(new Date(), "HH:mm")
+            text: Qt.formatTime(lock.now, "HH:mm")
             color: root.cleanWhite
             font.family: pf.name
             font.pixelSize: 76 * s
             font.bold: true
 
-            Timer {
-                interval: 1000
-                running: true
-                repeat: true
-                onTriggered: clockText.text = Qt.formatTime(new Date(), "HH:mm")
-            }
         }
     }
 

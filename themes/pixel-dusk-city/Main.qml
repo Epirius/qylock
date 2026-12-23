@@ -88,11 +88,9 @@ Rectangle {
         spacing: 5 * s; opacity: root.ui
 
         Text {
-            id: clockText
-            text: Qt.formatTime(new Date(), "HH:mm")
+            text: Qt.formatTime(lock.now, "HH:mm")
             color: root.textWhite
             font.family: pfBold.name; font.pixelSize: 78 * s
-            Timer { interval: 1000; running: true; repeat: true; onTriggered: clockText.text = Qt.formatTime(new Date(), "HH:mm") }
         }
         Row {
             spacing: 8 * s
@@ -105,7 +103,7 @@ Rectangle {
                 }
             }
             Text {
-                text: Qt.formatDate(new Date(), "ddd, MMM d").toUpperCase()
+                text: Qt.formatDate(lock.now, "ddd, MMM d").toUpperCase()
                 color: root.amberSoft; font.family: pfMed.name
                 font.pixelSize: 11 * s; font.letterSpacing: 3 * s
                 anchors.verticalCenter: parent.verticalCenter

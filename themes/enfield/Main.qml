@@ -144,17 +144,12 @@ Rectangle {
         opacity: root.ui
 
         Text {
-            id: clockText
-            text: Qt.formatTime(new Date(), "HH:mm")
+            text: Qt.formatTime(lock.now, "HH:mm")
             color: root.mistWhite
             font.family: orbitron.name
             font.pixelSize: 80 * s
             font.weight: Font.Light
             style: Text.Normal
-            Timer {
-                interval: 1000; running: true; repeat: true
-                onTriggered: clockText.text = Qt.formatTime(new Date(), "HH:mm")
-            }
         }
 
         Row {
@@ -170,7 +165,7 @@ Rectangle {
                 }
             }
             Text {
-                text: Qt.formatDate(new Date(), "dddd, MMMM d").toUpperCase()
+                text: Qt.formatDate(lock.now, "dddd, MMMM d").toUpperCase()
                 color: root.sakuraPink
                 font.family: orbitron.name
                 font.pixelSize: 12 * s

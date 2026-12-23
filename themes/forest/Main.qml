@@ -132,12 +132,11 @@ Item {
         Column {
             anchors.centerIn: parent; anchors.verticalCenterOffset: -8 * s; spacing: 5 * s
             Text {
-                id: clockText; text: Qt.formatTime(new Date(), "HH:mm")
+                text: Qt.formatTime(lock.now, "HH:mm")
                 font.family: mainFont.name; font.pixelSize: 90 * s; font.weight: Font.Medium; color: "white"; font.letterSpacing: -2 * s; opacity: 0.95; anchors.horizontalCenter: parent.horizontalCenter
-                Timer { interval: 1000; running: true; repeat: true; onTriggered: clockText.text = Qt.formatTime(new Date(), "HH:mm") }
             }
             Text {
-                text: Qt.formatDate(new Date(), "dddd, MMMM d").toUpperCase(); font.family: mainFont.name; font.pixelSize: 15 * s; color: root.accentColor
+                text: Qt.formatDate(lock.now, "dddd, MMMM d").toUpperCase(); font.family: mainFont.name; font.pixelSize: 15 * s; color: root.accentColor
                 font.letterSpacing: 4 * s; horizontalAlignment: Text.AlignHCenter; opacity: 0.7; anchors.horizontalCenter: parent.horizontalCenter
             }
         }

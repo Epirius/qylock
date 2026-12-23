@@ -10,6 +10,9 @@ import Quickshell.Services.Pam
 //                          100 ms later
 //   lock.failed()          signal: wrong, or the check failed
 //   lock.user              the login name, what themes show
+//   lock.now               the time, a Date updated every second: clocks
+//                          and dates bind to it, e.g.
+//                          `Qt.formatTime(lock.now, "HH:mm")`
 //   lock.background        the theme's bg.mp4, looped, cropped to fill:
 //                          `Loader { sourceComponent: lock.background }`
 // The shell gives the theme focus: a theme marks its password field
@@ -27,6 +30,7 @@ Scope {
 
     readonly property string user: Quickshell.env("USER") || ""
     readonly property var fingerprint: fprint
+    property date now: new Date()
 
     // Built here, the URL needs the theme's path: a relative one would
     // resolve against this file.
@@ -129,6 +133,13 @@ Scope {
             if (pam.active) pam.abort();
             root.checkSucceeded();
         }
+    }
+
+    Timer {
+        interval: 1000
+        running: true
+        repeat: true
+        onTriggered: root.now = new Date()
     }
 
     Timer {

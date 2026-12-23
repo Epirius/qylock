@@ -94,7 +94,7 @@ Item {
             
             Text {
                 id: clockText
-                text: Qt.formatTime(new Date(), "HH:mm")
+                text: Qt.formatTime(lock.now, "HH:mm")
                 font {
                     family: mainFont.name
                     pixelSize: 102 * s
@@ -108,17 +108,11 @@ Item {
                     radius: 12
                     samples: 24
                 }
-                Timer {
-                    interval: 60000
-                    running: true
-                    repeat: true
-                    onTriggered: clockText.text = Qt.formatTime(new Date(), "HH:mm")
-                }
             }
             Text {
                 anchors.top: clockText.bottom
                 anchors.topMargin: -5 * s
-                text: Qt.formatDate(new Date(), "dddd // MMMM d").toUpperCase()
+                text: Qt.formatDate(lock.now, "dddd // MMMM d").toUpperCase()
                 font {
                     family: mainFont.name
                     pixelSize: 15 * s
