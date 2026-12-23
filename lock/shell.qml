@@ -18,7 +18,7 @@ ShellRoot {
     readonly property bool preview: Quickshell.env("QYLOCK_PREVIEW") === "1"
 
     readonly property var sddm: sddmShim.sddm
-    readonly property var config: sddmShim.config
+    readonly property var config: lock.config
     readonly property var userModel: sddmShim.userModel
     readonly property var sessionModel: sddmShim.sessionModel
     readonly property var keyboard: sddmShim.keyboard
@@ -29,18 +29,24 @@ ShellRoot {
         Qt.exit(1);
     }
 
-    SddmShim {
-        id: sddmShim
+    // What themes use: see Lock.qml.
+    Lock {
+        id: lock
         themePath: shellRoot.themePath
     }
 
+    SddmShim {
+        id: sddmShim
+        lock: lock
+    }
+
     Connections {
-        target: sddmShim.sddm
-        function onLoginSucceeded() {
+        target: lock
+        function onSucceeded() {
             if (shellRoot.authenticated) return;
             shellRoot.authenticated = true;
             // Lets the theme play its unlock animation.
-            unlockTimer.interval = parseInt(shellRoot.config.unlockDelay) || 100;
+            unlockTimer.interval = parseInt(lock.config.unlockDelay) || 100;
             unlockTimer.start();
         }
     }
@@ -49,7 +55,7 @@ ShellRoot {
         id: unlockTimer
         onTriggered: {
             if (shellRoot.preview) Qt.exit(0);
-            lock.locked = false;
+            sessionLock.locked = false;
             quitTimer.start();
         }
     }
@@ -67,7 +73,7 @@ ShellRoot {
     // Once someone else has unlocked the session, exit instead of lingering
     // as a process that looks like a lock.
     Timer {
-        running: lock.secure && !shellRoot.authenticated
+        running: sessionLock.secure && !shellRoot.authenticated
         interval: 2000
         repeat: true
         onTriggered: lockedCheck.running = true
@@ -88,7 +94,7 @@ ShellRoot {
 
     // Hyprland ignores a lock request while another is still being set up.
     Timer {
-        running: !shellRoot.preview && !lock.secure && !shellRoot.authenticated
+        running: !shellRoot.preview && !sessionLock.secure && !shellRoot.authenticated
         interval: 10000
         onTriggered: shellRoot.fail("The compositor never confirmed the lock")
     }
@@ -115,8 +121,10 @@ ShellRoot {
                 id: theme
                 anchors.fill: parent
                 source: "file://" + shellRoot.themePath + "/Main.qml"
-
-                onLoaded: item.forceActiveFocus()
+                // Loaders are focus scopes: with focus down the chain (here and
+                // in the surface), the theme's `focus: true` item, its password
+                // field, gets the keys once the surface has them.
+                focus: true
                 onStatusChanged: {
                     if (status === Loader.Error) shellRoot.fail("Failed to load theme: " + source);
                 }
@@ -125,7 +133,7 @@ ShellRoot {
     }
 
     WlSessionLock {
-        id: lock
+        id: sessionLock
         locked: !shellRoot.preview
 
         // Without our unlock: the compositor refused the lock (another lock
@@ -145,6 +153,7 @@ ShellRoot {
                 Loader {
                     anchors.fill: parent
                     sourceComponent: content
+                    focus: true
                 }
             }
         }
@@ -163,6 +172,7 @@ ShellRoot {
             Loader {
                 anchors.fill: parent
                 sourceComponent: content
+                focus: true
             }
         }
     }

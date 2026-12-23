@@ -1,49 +1,11 @@
 import QtQuick
 import Quickshell
-import Quickshell.Services.Pam
 
+// SDDM's API for themes not yet ported to `lock` (Lock.qml), on top of it.
 Item {
     id: shim
 
-    property string themePath: ""
-    property var config: ({})
-    property bool configReady: false
-
-    function loadConfig(path) {
-        if (!path) {
-            config = {};
-            configReady = true;
-            return;
-        }
-        var url = "file://" + path + "/theme.conf";
-        var xhr = new XMLHttpRequest();
-        xhr.onreadystatechange = function() {
-            if (xhr.readyState === XMLHttpRequest.DONE) {
-                var newConfig = {};
-                if ((xhr.status === 200 || xhr.status === 0) && xhr.responseText) {
-                    var lines = xhr.responseText.split("\n");
-                    for (var i = 0; i < lines.length; i++) {
-                        var line = lines[i].trim();
-                        if (line.startsWith("[") || line === "" || line.startsWith("#")) continue;
-                        var eq = line.indexOf("=");
-                        if (eq > 0) {
-                            newConfig[line.substring(0, eq).trim()] = line.substring(eq + 1).trim();
-                        }
-                    }
-                }
-                config = newConfig;
-                configReady = true;
-            }
-        };
-        try {
-            xhr.open("GET", url, true);
-            xhr.send();
-        } catch (e) {
-            console.warn("SddmShim: failed to load theme.conf:", e);
-            config = {};
-            configReady = true;
-        }
-    }
+    required property var lock
 
     property var userModel: ListModel {
         id: internalUserModel
@@ -96,70 +58,15 @@ Item {
         signal loginFailed()
         signal loginSucceeded()
 
-        // The user argument is ignored: a lock screen only ever unlocks for the
-        // user it runs as (PamContext's default when no user is set).
-        function login(user, password, sessionIndex) {
-            if (!password) return;
-            // A new password replaces one still being checked.
-            if (pam.active) pam.abort();
-            pam.pendingPassword = password;
-            pamWatchdog.restart();
-            pam.start();
-            // start() fails without a signal, e.g. when /etc/pam.d/qylock is missing.
-            if (!pam.active) {
-                pam.pendingPassword = "";
-                pamWatchdog.stop();
-                console.error("PAM didn't start: is the qylock PAM service installed?");
-                loginFailed();
-            }
-        }
-
+        function login(user, password, sessionIndex) { shim.lock.unlock(password); }
         function reboot() { Quickshell.execDetached(["systemctl", "reboot"]); }
         function suspend() { Quickshell.execDetached(["systemctl", "suspend"]); }
         function powerOff() { Quickshell.execDetached(["systemctl", "poweroff"]); }
     }
 
-    PamContext {
-        id: pam
-        config: "qylock"
-        property string pendingPassword: ""
-
-        onResponseRequiredChanged: {
-            if (!responseRequired) return;
-            if (pendingPassword === "") {
-                // A second prompt (e.g. an expired password asking for a new
-                // one): nothing to answer it with.
-                console.warn("PAM asked for more than the password:", message);
-                abort();
-                pamWatchdog.stop();
-                shim.sddm.loginFailed();
-                return;
-            }
-            var password = pendingPassword;
-            pendingPassword = "";
-            respond(password);
-        }
-
-        // Errors also end here, as PamResult.Error.
-        onCompleted: (result) => {
-            pamWatchdog.stop();
-            pendingPassword = "";
-            if (result === PamResult.Success) shim.sddm.loginSucceeded();
-            else shim.sddm.loginFailed();
-        }
+    Connections {
+        target: shim.lock
+        function onSucceeded() { shim.sddm.loginSucceeded(); }
+        function onFailed() { shim.sddm.loginFailed(); }
     }
-
-    Timer {
-        id: pamWatchdog
-        interval: 30000
-        onTriggered: {
-            if (!pam.active) return;
-            console.warn("PAM didn't answer within 30 s");
-            pam.abort();
-            pam.pendingPassword = "";
-            shim.sddm.loginFailed();
-        }
-    }
-
-    onThemePathChanged: loadConfig(themePath)
 }
