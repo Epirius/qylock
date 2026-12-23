@@ -82,3 +82,11 @@ with subtest("without the qylock PAM service it exits 1 without locking"):
     assert status == 1 and "PAM" in out
     assert not hypr_locked()
     assert not lock_running()
+
+with subtest("QYLOCK_THEMES can be a relative path"):
+    # Not backgrounded as a whole: a subshell would keep the output open.
+    machine.succeed(alice("cd /tmp; QYLOCK_THEMES=pool qylock >/tmp/qylock.log 2>&1 &"))
+    wait_locked()
+    machine.sleep(3)
+    assert theme_used() in themes
+    unlock_with_password()

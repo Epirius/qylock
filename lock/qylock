@@ -17,6 +17,8 @@ usage() {
 
 dir=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 themes=${QYLOCK_THEMES:-$dir/../themes}
+# Absolute: shell.qml loads the theme from a file:// URL.
+[[ $themes = /* ]] || themes=$PWD/$themes
 state=${XDG_STATE_HOME:-$HOME/.local/state}/qylock
 theme=
 grace=0
