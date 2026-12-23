@@ -21,20 +21,24 @@ says to push):
 - Removed: the themes Felix doesn't want, the installers, upstream's Nix
   packaging, the gallery, `.github/`, the X11 fallback, every SDDM shim.
   Audio stripped from the videos.
-- `flake.nix` + `nix/package.nix`: `packages.x86_64-linux.default`, with
-  `fonts` (`{ <theme> = [ ./file.ttf ]; }`, copied into
-  `themes/<theme>/font/`) and `fingerprint` (sets `QYLOCK_FINGERPRINT=1`)
-  arguments. nixpkgs pinned to alv-nix's revision.
+- `flake.nix` + `nix/package.nix`: `packages.x86_64-linux.default`, with a
+  `fingerprint` argument (sets `QYLOCK_FINGERPRINT=1`); no `fonts` one,
+  every font is committed. nixpkgs pinned to alv-nix's revision.
 - `lock/qylock`: the launcher (random theme, never the last one again;
   `--theme`, `--grace`, `--preview`; bad arguments exit 2).
-- `lock/shell.qml`: the session lock, grace, the fingerprint hint.
+- `lock/shell.qml`: the session lock, grace, the fingerprint hint, the
+  arrow cursor wherever a theme sets none.
 - `lock/Lock.qml`: what themes get as `lock` (header comment: `unlock()`,
-  `succeeded`/`failed`, `busy`, `user` (shown as the name), `config` from
-  `theme.conf` through `FileView`, `fingerprint`). Themes mark their
-  password field `focus: true` and never take focus themselves (only on a
-  click): the shell gives focus through `focus: true` down its loaders,
-  which is what lets grace hand the keys back. Themes clear the field on
-  Enter. No user/session pickers, no power buttons (Felix's call).
+  `succeeded`/`failed`, `user` (the login name), `now` (a Date, every
+  second: clocks bind to it), `background` (a Component playing the
+  theme's `bg.mp4`, for a Loader); `fingerprint` is the shell's). Themes
+  mark their password field `focus: true` and never take focus themselves
+  (only on a click): the shell gives focus through `focus: true` down its
+  loaders, which is what lets grace hand the keys back. Themes clear the
+  field on Enter. No user/session pickers, no power buttons (Felix's call).
+- `themes/<name>/`: `Main.qml`, `bg.mp4` or `bg.png`, the font in `font/`
+  (loaded by its file name), `preview.jpg` (the README's gallery). No
+  config file.
 - `lock/Fingerprint.qml`: a second PAM conversation on `qylock-fprint`
   (from `/etc/pam.d`, alv-nix declares it: `auth required pam_fprintd.so`;
   `required` so pam_fprintd's own result comes through). Rounds without a
@@ -43,7 +47,8 @@ says to push):
 - `nix/tests/`: VM tests (`checks.x86_64-linux.{fingerprint,launcher,
   lifecycle,pam,unlock}`).
 
-15 themes, each with its font.
+15 themes, each with its font. `nix/tests/unlock.py` types a wrong and
+then the right password into every one.
 
 ## Next steps
 
@@ -51,8 +56,7 @@ says to push):
 2. ~~alv-nix integration~~ Done (alv-nix `PLAN.md`, "Lock screen", has
    what Felix still tests on the laptop).
 3. ~~Port the themes to the `lock` object, delete the shims, bring back
-   `--grace`.~~ Done. Left alone, from the original themes: enfield's and
-   winter's shake animate `x` on an anchored item (probably doesn't move).
+   `--grace`.~~ Done.
 4. ~~Fingerprint~~ Done, from upstream PR #105 adapted (see above). Only
    checked in the VM with stand-in PAM modules: the real reader is
    Felix's to try.
@@ -80,10 +84,33 @@ the session left locked. alv-nix falls back to hyprlock on non-zero.
   single-instance check: a stray process would make later locks no-ops.
 - Wayland session lock only; the X11 path drew ordinary windows.
 - Own PAM service `qylock` (no `nullok`), always the session's user (the
-  theme's user argument is ignored). New password replaces one in flight;
-  empty Enter ignored; fails instead of hanging on PAM start failure, a
-  second prompt, or 30 s without an answer. Quickshell's `PamContext`
-  reports errors as `completed(Error)`, don't also handle `error`.
+  theme's user argument is ignored). Empty Enter ignored; 30 s without an
+  answer fails the check. Quickshell's `PamContext` reports errors as
+  `completed(Error)`, don't also handle `error`.
+- A check is never aborted for a newer password: `abort()` kills the PAM
+  process, fail delay (2 s in pam_unix, the only thing slowing guessing:
+  no faillock) included. The newest password typed meanwhile waits and is
+  checked when the running check fails.
+- A PAM prompt after the password gets an empty answer (handled on every
+  `pamMessage`: `responseRequiredChanged` stays quiet for a prompt after a
+  prompt), so PAM fails by itself, with its fail delay; aborting would
+  skip it.
+- PAM can't start (no `/etc/pam.d/qylock`) → exit 1, session stays locked,
+  so the caller's fallback runs instead of a lock no password opens. The
+  launcher checks for `/etc/pam.d/qylock` first and exits 1 before locking.
+- Grace is checked against the wall clock on input (Qt's timers stop in
+  suspend; a clock set back ends grace too); the timer only ends it
+  without input.
+- The single-instance `flock` (fd 9) is held by the launcher, which stays
+  quickshell's parent (`setpriv --pdeathsig TERM`, so quickshell dies with
+  it) and starts it without fd 9: a PAM child outliving quickshell would
+  otherwise keep the lock and turn every later qylock into a no-op. The
+  theme is remembered only once this qylock holds the lock.
+- Live reload off (`settings.watchFiles: false`): a reload would start
+  over, `authenticated` reset, grace again.
+- hyprctl on the wrapper's PATH, as a suffix (the user's own, matching
+  the running Hyprland, wins): `shell.qml` needs it to notice another
+  client unlocking, and the caller's PATH (hypridle's) may lack it.
 - No `killall hyprlock`, no `loginctl unlock-session`.
 
 ## Testing (VM)
