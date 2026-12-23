@@ -9,7 +9,7 @@
   gnused,
   systemd,
   util-linux,
-  # Fonts that can't be committed, by theme: { star-rail = [ ./font.ttf ]; }.
+  # Fonts that can't be committed, by theme: { <theme> = [ ./font.ttf ]; }.
   # Each theme loads the first font in its font/ folder.
   fonts ? { },
   # Fingerprint unlock beside the password, through the qylock-fprint PAM

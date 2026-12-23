@@ -43,8 +43,7 @@ says to push):
 - `nix/tests/`: VM tests (`checks.x86_64-linux.{fingerprint,launcher,
   lifecycle,pam,unlock}`).
 
-19 themes. Only `star-rail` is missing its font (DIN Next, one `.ttf`;
-alv-nix passes DINish until Felix supplies it).
+15 themes, each with its font.
 
 ## Next steps
 
@@ -53,8 +52,7 @@ alv-nix passes DINish until Felix supplies it).
    what Felix still tests on the laptop).
 3. ~~Port the themes to the `lock` object, delete the shims, bring back
    `--grace`.~~ Done. Left alone, from the original themes: enfield's and
-   winter's shake animate `x` on an anchored item (probably doesn't move);
-   star-rail's failure handler overwrites its line's focus colour.
+   winter's shake animate `x` on an anchored item (probably doesn't move).
 4. ~~Fingerprint~~ Done, from upstream PR #105 adapted (see above). Only
    checked in the VM with stand-in PAM modules: the real reader is
    Felix's to try.
