@@ -36,7 +36,12 @@ done
 
 if [ -z "$theme" ]; then
     # Themes are the folders with a Main.qml.
-    mapfile -t all < <(cd "$themes" && find -L . -name Main.qml -printf '%h\n' | sed 's|^\./||' | sort)
+    all=()
+    for main in "$themes"/*/Main.qml; do
+        [ -f "$main" ] || continue # no match: the pattern itself
+        main=${main%/Main.qml}
+        all+=("${main##*/}")
+    done
     [ ${#all[@]} -gt 0 ] || { echo "qylock: no themes in $themes" >&2; exit 1; }
     last=$(cat "$state/last" 2>/dev/null || true)
     choices=()
