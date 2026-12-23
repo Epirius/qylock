@@ -61,3 +61,14 @@ with subtest("repeated lock and unlock leaves nothing behind"):
         machine.sleep(3)
         unlock_with_password()
     assert lock_count() == 0
+
+with subtest("grace ends by the clock, as after a suspend"):
+    # Timers stand still while suspended: to them, this is the same.
+    start_lock("--theme sword --grace 60")
+    wait_locked()
+    machine.sleep(3)
+    machine.succeed("date -s '+2 minutes'")
+    machine.send_chars("x")
+    machine.sleep(3)
+    assert hypr_locked()
+    unlock_with_password()

@@ -20,6 +20,9 @@ ShellRoot {
     // movement unlocks without a password.
     readonly property int grace: parseInt(Quickshell.env("QYLOCK_GRACE")) || 0
     property bool inGrace: grace > 0
+    // Set once, at start. Timers stop while suspended (grace would go on
+    // after resume), the wall clock doesn't: input is checked against it.
+    readonly property real graceStart: Date.now()
 
     property bool authenticated: false
 
@@ -36,6 +39,13 @@ ShellRoot {
         onBroken: (reason) => shellRoot.fail(reason)
     }
 
+    // Input during grace. Before graceStart: the clock was set back.
+    function graceUnlock() {
+        const now = Date.now();
+        if (inGrace && now >= graceStart && now < graceStart + grace * 1000) unlock(0);
+        else inGrace = false;
+    }
+
     function unlock(delay) {
         if (authenticated) return;
         authenticated = true;
@@ -50,6 +60,7 @@ ShellRoot {
         function onSucceeded() { shellRoot.unlock(parseInt(lock.config.unlockDelay) || 100); }
     }
 
+    // Ends grace without input; graceUnlock() checks the time itself.
     Timer {
         running: shellRoot.inGrace
         interval: shellRoot.grace * 1000
@@ -144,7 +155,7 @@ ShellRoot {
                 visible: shellRoot.inGrace
                 Keys.onPressed: (event) => {
                     event.accepted = true;
-                    shellRoot.unlock(0);
+                    shellRoot.graceUnlock();
                 }
 
                 MouseArea {
@@ -156,10 +167,10 @@ ShellRoot {
                     property point start: Qt.point(-1, -1)
                     onPositionChanged: (mouse) => {
                         if (start.x < 0) start = Qt.point(mouse.x, mouse.y);
-                        else if (Math.hypot(mouse.x - start.x, mouse.y - start.y) > 10) shellRoot.unlock(0);
+                        else if (Math.hypot(mouse.x - start.x, mouse.y - start.y) > 10) shellRoot.graceUnlock();
                     }
-                    onPressed: shellRoot.unlock(0)
-                    onWheel: shellRoot.unlock(0)
+                    onPressed: shellRoot.graceUnlock()
+                    onWheel: shellRoot.graceUnlock()
                 }
             }
 
