@@ -8,7 +8,6 @@
   findutils,
   gnused,
   hyprland,
-  systemd,
   util-linux,
   # Fonts that can't be committed, by theme: { <theme> = [ ./font.ttf ]; }.
   # Each theme loads the first font in its font/ folder.
@@ -21,7 +20,6 @@ let
   qtModules = with qt6; [
     qt5compat
     qtmultimedia
-    qtsvg
   ];
 in
 stdenvNoCC.mkDerivation {
@@ -65,7 +63,6 @@ stdenvNoCC.mkDerivation {
           coreutils
           findutils
           gnused
-          systemd
           util-linux
         ]
       } \
