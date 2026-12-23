@@ -12,7 +12,6 @@ Rectangle {
     readonly property color roseUI: "#d05870"
     readonly property color peachSky: "#f0a060"
     readonly property color sunCream: "#fae8d0"
-    readonly property color silhouettes: "#303c44"
 
     FontLoader { id: pf; source: "font/PixelifySans-Bold.ttf" }
 

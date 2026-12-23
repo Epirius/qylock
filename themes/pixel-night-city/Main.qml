@@ -11,7 +11,6 @@ Rectangle {
 
     readonly property color signTeal: "#50c8d8"
     readonly property color signPink: "#d06880"
-    readonly property color winAmber: "#c8804a"
     readonly property color textWhite: "#e8e4f0"
 
     FontLoader { id: pf; source: "font/PixelifySans-Bold.ttf" }
@@ -104,7 +103,7 @@ Rectangle {
         Item {
             width: parent.width; height: 40 * s
             Rectangle { anchors.bottom: parent.bottom; width: parent.width; height: 1 * s; color: root.signPink; opacity: pwd.activeFocus ? 1.0 : 0.3 }
-            Rectangle { id: activeBar; anchors.bottom: parent.bottom; width: pwd.activeFocus ? parent.width : 0; height: 2 * s; color: root.signPink; Behavior on width { NumberAnimation {duration: 400; easing.type: Easing.OutExpo} } }
+            Rectangle { anchors.bottom: parent.bottom; width: pwd.activeFocus ? parent.width : 0; height: 2 * s; color: root.signPink; Behavior on width { NumberAnimation {duration: 400; easing.type: Easing.OutExpo} } }
             TextInput {
                 id: pwd; anchors.fill: parent; color: root.signPink; font.family: pf.name; font.pixelSize: 18 * s; font.letterSpacing: 6 * s
                 echoMode: TextInput.Password; onTextEdited: err.text = ""; passwordCharacter: "─"; focus: true; clip: true; horizontalAlignment: TextInput.AlignHCenter; verticalAlignment: TextInput.AlignVCenter

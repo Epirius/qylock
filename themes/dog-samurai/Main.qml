@@ -11,7 +11,6 @@ Item {
     readonly property color textPrimary:   "#f8f1e5"
     readonly property color textSecondary: "#8b949e"
     readonly property color accent:        "#ffb7c5"
-    readonly property color accentGlow:    Qt.rgba(1, 0.72, 0.77, 0.4)
     readonly property color glassBg:       Qt.rgba(0.04, 0.05, 0.06, 0.8)
 
     // State
@@ -201,7 +200,6 @@ Item {
                         spacing: 20 * s
                         width: parent.width
                         Text {
-                            id: userNameDisplay
                             width: Math.min(implicitWidth, parent.width - 60 * s); elide: Text.ElideRight
                             text: lock.user.toUpperCase()
                             font {
@@ -265,7 +263,6 @@ Item {
                                 }
                             }
                             Rectangle {
-                                id: cur
                                 width: 2 * s
                                 height: 20 * s
                                 color: root.loginError ? "#ff4444" : root.accent
@@ -282,7 +279,6 @@ Item {
                             }
                         }
                         Text {
-                            id: enterBtn
                             anchors.right: parent.right
                             anchors.rightMargin: 20 * s
                             anchors.verticalCenter: parent.verticalCenter

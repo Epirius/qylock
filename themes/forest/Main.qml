@@ -1,7 +1,4 @@
 import QtQuick
-import QtQuick.Controls
-import QtQuick.Layouts
-import QtQuick.Window
 import Qt5Compat.GraphicalEffects
 
 Item {
@@ -10,18 +7,14 @@ Item {
     readonly property real s: width / 1920
 
     // Colors
-    readonly property color fgColor: "#ffffff"
     readonly property color accentColor: "#d3eaad" 
     
     // State
     property real uiOpacity: 0
-    property bool loginError: false
 
     // Fonts
     FontLoader { id: mainFont; source: "font/Figtree-Bold.ttf" }
 
-    function capitalize(str) { if (!str) return ""; return str.charAt(0).toUpperCase() + str.slice(1); }
-    
     // Login
     function login() {
         lock.unlock(passInput.text)
@@ -119,7 +112,6 @@ Item {
 
     // Clock
     Item {
-        id: clockPebble
         x: 100 * s; y: 100 * s
         width: 360 * s; height: 180 * s
         opacity: root.uiOpacity
@@ -144,7 +136,6 @@ Item {
 
     // Widget
     Item {
-        id: mainPanelStack
         anchors.right: parent.right; anchors.bottom: parent.bottom; anchors.margins: 100 * s
         width: 440 * s; height: 170 * s
         opacity: root.uiOpacity
@@ -172,7 +163,7 @@ Item {
 
         // Target
         Item {
-            id: passwordCard; width: parent.width; height: 75 * s; y: 95 * s
+            width: parent.width; height: 75 * s; y: 95 * s
             layer.enabled: true; layer.effect: DropShadow { transparentBorder: true; color: passInput.activeFocus ? "#33d3eaad" : "#35000000"; radius: 30*s; verticalOffset: 8 * s }
             LiquidGlass {
                 glassRadius: 22 * s

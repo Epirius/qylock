@@ -16,12 +16,8 @@ Rectangle {
     readonly property color amberSoft:  "#c8a060"
     readonly property color tealSign:   "#4dd8c4"
     readonly property color textWhite:  "#f0ece4"
-    readonly property color textDim:    "#907860"
 
-    FontLoader { id: pfReg; source: "font/PixelifySans-Bold.ttf" }
-    FontLoader { id: pfMed; source: "font/PixelifySans-Bold.ttf" }
-    FontLoader { id: pfSemi; source: "font/PixelifySans-Bold.ttf" }
-    FontLoader { id: pfBold; source: "font/PixelifySans-Bold.ttf" }
+    FontLoader { id: pf; source: "font/PixelifySans-Bold.ttf" }
 
     Component.onCompleted: { fadeAnim.start() }
     NumberAnimation { id: fadeAnim; target: root; property: "ui"; from: 0; to: 1; duration: 1800; easing.type: Easing.OutCubic }
@@ -90,7 +86,7 @@ Rectangle {
         Text {
             text: Qt.formatTime(lock.now, "HH:mm")
             color: root.textWhite
-            font.family: pfBold.name; font.pixelSize: 78 * s
+            font.family: pf.name; font.pixelSize: 78 * s
         }
         Row {
             spacing: 8 * s
@@ -104,7 +100,7 @@ Rectangle {
             }
             Text {
                 text: Qt.formatDate(lock.now, "ddd, MMM d").toUpperCase()
-                color: root.amberSoft; font.family: pfMed.name
+                color: root.amberSoft; font.family: pf.name
                 font.pixelSize: 11 * s; font.letterSpacing: 3 * s
                 anchors.verticalCenter: parent.verticalCenter
             }
@@ -130,7 +126,7 @@ Rectangle {
             // Current User
                 Text {
                     text: lock.user.toUpperCase()
-                    color: root.textWhite; font.family: pfBold.name; font.pixelSize: 17 * s; font.letterSpacing: 4 * s
+                    color: root.textWhite; font.family: pf.name; font.pixelSize: 17 * s; font.letterSpacing: 4 * s
                     anchors.horizontalCenter: parent.horizontalCenter
                 }
 
@@ -172,7 +168,7 @@ Rectangle {
                     anchors.verticalCenter: parent.verticalCenter; anchors.verticalCenterOffset: -1 * s
                     text: "password"
                     color: root.amberSoft
-                    font.family: pfMed.name; font.pixelSize: 14 * s; font.letterSpacing: 3 * s
+                    font.family: pf.name; font.pixelSize: 14 * s; font.letterSpacing: 3 * s
                     opacity: passwordField.text.length === 0 ? 0.38 : 0
                     Behavior on opacity { NumberAnimation { duration: 400; easing.type: Easing.InOutSine } }
                 }
@@ -183,7 +179,7 @@ Rectangle {
                     anchors.right: submitBtn.left; anchors.rightMargin: 12 * s
                     anchors.verticalCenter: parent.verticalCenter; anchors.verticalCenterOffset: -1 * s
                     color: root.textWhite
-                    font.family: pfReg.name; font.pixelSize: 14 * s; font.letterSpacing: 3 * s
+                    font.family: pf.name; font.pixelSize: 14 * s; font.letterSpacing: 3 * s
                     echoMode: TextInput.Password; onTextEdited: errorMessage.text = ""; passwordCharacter: "─"
                     focus: true; clip: true
                     cursorVisible: false; cursorDelegate: Item { width: 0; height: 0 }
@@ -236,7 +232,7 @@ Rectangle {
                         anchors.centerIn: parent
                         text: "LOGIN"
                         color: root.amberHot
-                        font.family: pfBold.name; font.pixelSize: 9 * s; font.letterSpacing: 2 * s
+                        font.family: pf.name; font.pixelSize: 9 * s; font.letterSpacing: 2 * s
                         opacity: passwordField.text.length > 0 ? 1.0 : 0.30
                         Behavior on opacity { NumberAnimation { duration: 200 } }
                     }
@@ -252,7 +248,7 @@ Rectangle {
             Text {
                 id: errorMessage; anchors.horizontalCenter: parent.horizontalCenter
                 text: ""; color: "#f07050"
-                font.family: pfSemi.name; font.pixelSize: 10 * s; font.letterSpacing: 2 * s
+                font.family: pf.name; font.pixelSize: 10 * s; font.letterSpacing: 2 * s
                 horizontalAlignment: Text.AlignHCenter
             }
         }

@@ -1,6 +1,5 @@
 import QtQuick
 import QtQuick.Window
-import Qt5Compat.GraphicalEffects
 
 Rectangle {
     id: root
@@ -15,7 +14,6 @@ Rectangle {
     readonly property color cleanWhite: "#ffffff"
     readonly property color lightCyan: "#b2f0f4"
     readonly property color deepIceBlue: "#7bc3d4"
-    readonly property color darkTealLine: "#1c5b6e"
     readonly property color watermarkTeal: "#3892a8"
 
 
@@ -205,7 +203,6 @@ Rectangle {
                 height: 24 * s
 
                 Text {
-                    id: btnText
                     anchors.right: parent.right
                     anchors.verticalCenter: parent.verticalCenter
                     text: "➔ LOGIN"

@@ -1,6 +1,5 @@
 import QtQuick
 import QtQuick.Window
-import Qt5Compat.GraphicalEffects
 
 // Theme
 Rectangle {
@@ -59,7 +58,6 @@ Rectangle {
 
     // Login
     Item {
-        id: bellyArea
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.horizontalCenterOffset: root.width * 0.20
         anchors.verticalCenter: parent.verticalCenter

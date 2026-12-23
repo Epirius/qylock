@@ -16,8 +16,6 @@ Rectangle {
     readonly property color sakuraPink:    "#d4849e"
     readonly property color sakuraLight:   "#f0c4d4"
     readonly property color mistWhite:     "#e8eef2"
-    readonly property color slateDeep:     "#1a1f2e"
-    readonly property color accentGlow:    "#c8608080"
 
     // Fonts
     FontLoader { id: orbitron; source: "font/Orbitron-VariableFont_wght.ttf" }
@@ -190,7 +188,6 @@ Rectangle {
 
         // User
         Text {
-            id: userNameText
             anchors.horizontalCenter: parent.horizontalCenter
             text: lock.user
             color: root.mistWhite

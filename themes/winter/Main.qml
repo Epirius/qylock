@@ -80,7 +80,6 @@ Item {
 
         // Login
         Item {
-            id: loginArea
             anchors.centerIn: parent
             anchors.verticalCenterOffset: 160 * s 
             width: 400 * s

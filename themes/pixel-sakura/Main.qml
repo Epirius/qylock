@@ -1,4 +1,3 @@
-import Qt5Compat.GraphicalEffects
 import QtQuick
 import QtQuick.Window
 
@@ -57,7 +56,6 @@ Rectangle {
 
     // Clock
     Item {
-        id: clockZone
         width: 300 * s
         height: 120 * s
         anchors.left: parent.left
@@ -127,7 +125,6 @@ Rectangle {
 
     // Login
     Item {
-        id: loginZone
         width: 240 * s
         height: 120 * s
         anchors.horizontalCenter: parent.horizontalCenter

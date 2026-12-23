@@ -1,6 +1,5 @@
 import QtQuick
 import QtQuick.Window
-import Qt5Compat.GraphicalEffects
 
 // Pixel Emerald
 Rectangle {
@@ -13,9 +12,7 @@ Rectangle {
     readonly property color emerald:     "#3ec878"
     readonly property color emeraldDark: "#1a6e3c"
     readonly property color gold:        "#f0c040"
-    readonly property color teal:        "#38c8c8"
     readonly property color cardBg:      "#d8f5e8"
-    readonly property color cardBg2:     "#c0ecdb"
     readonly property color inkDark:     "#1a2e1a"
     readonly property color inkMid:      "#2a6040"
     readonly property color accentRed:   "#d44040"
@@ -149,12 +146,11 @@ Rectangle {
 
                 Rectangle { anchors.left: parent.left; anchors.verticalCenter: parent.verticalCenter; width: trainerLabel.implicitWidth + 14 * s; height: 18 * s; radius: 3 * s; color: root.emerald; opacity: 0.3 }
                 Text { id: trainerLabel; text: "TRAINER"; anchors.left: parent.left; anchors.leftMargin: 7 * s; anchors.verticalCenter: parent.verticalCenter; color: root.inkMid; font.family: pf.name; font.pixelSize: 8 * s; font.letterSpacing: 1 * s }
-                Text { id: un; width: Math.min(implicitWidth, parent.width - trainerLabel.width - 24 * s); elide: Text.ElideRight; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; text: lock.user.toUpperCase(); color: root.inkDark; font.family: pf.name; font.pixelSize: 14 * s; font.letterSpacing: 1 * s }
+                Text { width: Math.min(implicitWidth, parent.width - trainerLabel.width - 24 * s); elide: Text.ElideRight; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; text: lock.user.toUpperCase(); color: root.inkDark; font.family: pf.name; font.pixelSize: 14 * s; font.letterSpacing: 1 * s }
                 Rectangle { anchors.bottom: parent.bottom; width: parent.width; height: 1 * s; color: root.emerald; opacity: 0.4 }
             }
 
             Item {
-                id: pwRow
                 anchors.top: unRow.bottom; anchors.topMargin: 4 * s
                 anchors.left: parent.left; anchors.leftMargin: 14 * s
                 anchors.right: parent.right; anchors.rightMargin: 14 * s
@@ -205,7 +201,6 @@ Rectangle {
                 Text { id: err; text: ""; anchors.left: parent.left; anchors.leftMargin: 14 * s; anchors.verticalCenter: parent.verticalCenter; color: "#d44040"; font.family: pf.name; font.pixelSize: 8 * s }
 
                 Rectangle {
-                    id: loginBtn
                     anchors.right: parent.right; anchors.rightMargin: 14 * s
                     anchors.verticalCenter: parent.verticalCenter
                     width: 84 * s; height: 26 * s; radius: 4 * s
