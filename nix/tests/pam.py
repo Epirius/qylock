@@ -47,16 +47,22 @@ with subtest("a prompt after the password gets an empty answer, and fails"):
     machine.succeed(f"rm /etc/pam.d/qylock; ln -s {target} /etc/pam.d/qylock")
     unlock_with_password()
 
-with subtest("without its PAM service it fails, and stays locked"):
+with subtest("a lock that loses its PAM service exits 1, and leaves the session locked"):
     target = machine.succeed("readlink /etc/pam.d/qylock").strip()
-    machine.succeed("rm /etc/pam.d/qylock")
-    start_lock("--theme sword")
+    machine.succeed(alice("(qylock --theme sword >/tmp/qylock.log 2>&1; echo $? >/tmp/qylock.status) >/dev/null 2>&1 &"))
     wait_locked()
     machine.sleep(5)
+    machine.succeed("rm /etc/pam.d/qylock")
     machine.send_chars("foobar\n")
-    machine.wait_until_succeeds("grep 'is the qylock PAM service installed' /tmp/qylock.log")
+    machine.wait_for_file("/tmp/qylock.status")
+    print(machine.succeed("cat /tmp/qylock.log"))
+    assert machine.succeed("cat /tmp/qylock.status").strip() == "1"
+    machine.succeed("grep 'is the qylock PAM service installed' /tmp/qylock.log")
     machine.sleep(2)
     assert hypr_locked()
+    # Another lock takes the session over.
     machine.succeed(f"ln -s {target} /etc/pam.d/qylock")
-    machine.sleep(2)
+    start_lock("--theme sword")
+    machine.sleep(5)
+    assert lock_running()
     unlock_with_password()

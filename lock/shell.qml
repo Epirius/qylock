@@ -6,8 +6,9 @@ import Quickshell.Wayland
 // Started by qylock, which passes the theme and options in QYLOCK_*.
 //
 // Exit status: 0 once unlocked, by us or by another lock client, or when the
-// compositor refused the lock. 1 when it failed, possibly while holding the
-// lock, which then stays locked until another lock client takes over.
+// compositor refused the lock. 1 when it failed (the theme didn't load, PAM
+// can't run, the lock wasn't confirmed), possibly while holding the lock,
+// which then stays locked until another lock client takes over.
 ShellRoot {
     id: shellRoot
 
@@ -32,6 +33,7 @@ ShellRoot {
         id: lock
         themePath: shellRoot.themePath
         preview: shellRoot.preview
+        onBroken: (reason) => shellRoot.fail(reason)
     }
 
     function unlock(delay) {

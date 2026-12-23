@@ -31,6 +31,9 @@ Scope {
 
     signal succeeded()
     signal failed()
+    // For the shell: no password can unlock, so the lock has to give way to
+    // another lock client.
+    signal broken(string reason)
 
     // A check is never cut short for a newer password: its fail delay (2 s
     // in pam_unix) is all that slows down guessing. The newest password typed
@@ -49,8 +52,7 @@ Scope {
         if (!pam.active) {
             pam.pendingPassword = "";
             pamWatchdog.stop();
-            console.error("PAM didn't start: is the qylock PAM service installed?");
-            failed();
+            broken("PAM didn't start: is the qylock PAM service installed?");
         }
     }
 
