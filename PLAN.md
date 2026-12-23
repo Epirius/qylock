@@ -15,7 +15,7 @@ infrastructure.
 
 ## Where things are
 
-Committed on `main` (not pushed), oldest first:
+Committed on `main`, oldest first (pushed up to the last-of-us removal):
 
 - Removed: 19 themes Felix doesn't want, the installers (`sddm.sh`, `qt5.sh`,
   `quickshell.sh`), upstream's Nix packaging, the gallery (`Assets/`),
@@ -24,39 +24,31 @@ Committed on `main` (not pushed), oldest first:
 - `flake.nix` + `nix/package.nix`: `packages.x86_64-linux.default`, with a
   `fonts` argument (`{ <theme> = [ ./file.ttf ]; }`, copied into
   `themes/<theme>/font/`). nixpkgs pinned to alv-nix's revision.
-- `nix/tests/`: VM tests (`checks.x86_64-linux.{unlock,lifecycle,pam}`, and
-  `launcher` once committed).
+- `nix/tests/`: VM tests (`checks.x86_64-linux.{launcher,lifecycle,pam,unlock}`).
 - `fix: make the lock's lifecycle fail closed` and `fix: check passwords
   with a qylock PAM service` (details under "Security fixes" below).
 - Renamed `quickshell-lockscreen/` → `lock/`, `lock.sh` → `lock/qylock`,
   `lock_shell.qml` → `lock/shell.qml`.
+- Removed the `last-of-us` theme.
+- `feat: pick a random theme, add --theme and --preview`: the launcher
+  (`lock/qylock`: random theme by default, never the last one again;
+  `--theme`, `--preview`, bad arguments exit 2), preview in
+  `lock/shell.qml`, `nix/tests/launcher.py`. Not pushed yet. `--grace` was
+  dropped before committing (see step 3).
 
-**Uncommitted in the working tree:** the new launcher (`lock/qylock`:
-`--theme`, random theme by default never repeating the last one,
-`--preview`, `--grace`, argument checks), grace and preview in
-`lock/shell.qml`, `findutils`/`gnused` in the package, test updates and
-`nix/tests/launcher.py`. Everything passes except grace after it ends (see
-step 1).
-
-25 themes remain. Only `star-rail` is missing its font (DIN Next, one
+24 themes remain. Only `star-rail` is missing its font (DIN Next, one
 `.ttf`; Felix supplies it through alv-nix). Upstream's other proprietary
 fonts belonged to removed themes.
 
 ## Next steps, in order
 
-1. **Commit the launcher without `--grace`.** Remove grace from
-   `lock/qylock` (option, `QYLOCK_GRACE`), from `lock/shell.qml` (`inGrace`,
-   `graceSeconds`, the grace MouseArea, `Keys.onPressed`, the
-   `activeFocusItem` watcher, `themeFocus`) and the two grace subtests in
-   `nix/tests/launcher.py`. Keep random, `--theme`, `--preview`. Run
-   `launcher`, `lifecycle`, `pam`, `unlock`; commit as
-   `feat: pick a random theme, add --theme and --preview`.
-   Why grace is dropped for now: during grace the theme is disabled, and
-   themes focus their own password field on a timer (`sword`: 300 ms). Keys
-   during grace work (the shell takes focus back), but after grace typing
-   doesn't reach the password field. The theme port (step 3) gives the
-   shell control of focus, which is where grace belongs. Until then the idle
-   lock in alv-nix stays `hyprlock --grace 5`.
+1. ~~Commit the launcher without `--grace`.~~ Done. Why grace was dropped
+   for now: during grace the theme was disabled, and themes focus their own
+   password field on a timer (`sword`: 300 ms). Keys during grace worked
+   (the shell took focus back), but after grace typing didn't reach the
+   password field. The theme port (step 3) gives the shell control of
+   focus, which is where grace belongs. Until then the idle lock in alv-nix
+   stays `hyprlock --grace 5`.
 2. **alv-nix integration**: see alv-nix `PLAN.md`, "Lock screen". Then Felix
    tries it on the laptop. Things only checkable there: fingerprint
    (hyprlock fallback), lid close + suspend shows the lock on resume (not
