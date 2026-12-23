@@ -25,7 +25,7 @@ Rectangle {
     Component.onCompleted: { fadeAnim.start() }
     NumberAnimation { id: fadeAnim; target: root; property: "ui"; from: 0; to: 1; duration: 1500; easing.type: Easing.OutSine }
 
-    Loader { anchors.fill: parent; source: "BackgroundVideo.qml" }
+    Loader { anchors.fill: parent; sourceComponent: lock.background }
 
     // Dark Overlay
     Rectangle { anchors.fill: parent; color: "black"; opacity: 0.3 }

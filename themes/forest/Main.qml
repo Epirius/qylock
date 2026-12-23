@@ -3,7 +3,6 @@ import QtQuick.Controls
 import QtQuick.Layouts
 import QtQuick.Window
 import Qt5Compat.GraphicalEffects
-import QtMultimedia
 import Qt.labs.folderlistmodel
 
 Item {
@@ -47,12 +46,7 @@ Item {
     // Background
     Rectangle { anchors.fill: parent; color: "#010801"; z: -1000 }
     
-    MediaPlayer {
-        id: player; source: lock.config.background || "bg.mp4"; autoPlay: true
-        videoOutput: bgVideo; loops: MediaPlayer.Infinite
-        Component.onCompleted: player.play()
-    }
-    VideoOutput { id: bgVideo; anchors.fill: parent; fillMode: VideoOutput.PreserveAspectCrop; z: -500 }
+    Loader { id: bgVideo; anchors.fill: parent; sourceComponent: lock.background; z: -500 }
 
 
     // Glass

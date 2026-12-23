@@ -59,7 +59,7 @@ Rectangle {
 
     Loader {
         anchors.fill: parent
-        source: "BackgroundVideo.qml"
+        sourceComponent: lock.background
     }
 
     // Clock

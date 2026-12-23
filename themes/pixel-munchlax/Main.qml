@@ -26,7 +26,7 @@ Rectangle {
     Component.onCompleted: { fadeAnim.start() }
     NumberAnimation { id: fadeAnim; target: root; property: "ui"; from: 0; to: 1; duration: 600; easing.type: Easing.OutSine }
 
-    Loader { anchors.fill: parent; source: "BackgroundVideo.qml" }
+    Loader { anchors.fill: parent; sourceComponent: lock.background }
 
     // Bottom Overlay
     Rectangle {

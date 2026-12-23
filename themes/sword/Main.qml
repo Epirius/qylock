@@ -40,7 +40,7 @@ Rectangle {
         }
     }
 
-    Loader { anchors.fill: parent; source: "BackgroundVideo.qml" }
+    Loader { anchors.fill: parent; sourceComponent: lock.background }
 
     RadialGradient {
         anchors.fill: parent; opacity: 0.75

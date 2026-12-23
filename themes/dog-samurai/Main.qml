@@ -1,6 +1,5 @@
 import QtQuick
 import Qt5Compat.GraphicalEffects
-import QtMultimedia
 import Qt.labs.folderlistmodel
 
 Item {
@@ -63,17 +62,9 @@ Item {
         color: "#0d1117"
         z: -2000
     }
-    MediaPlayer {
-        id: player
-        source: lock.config.background || "bg.mp4"; autoPlay: true
-        videoOutput: bgVideo
-        loops: MediaPlayer.Infinite
-        Component.onCompleted: player.play() 
-    }
-    VideoOutput {
-        id: bgVideo
+    Loader {
         anchors.fill: parent
-        fillMode: VideoOutput.PreserveAspectCrop
+        sourceComponent: lock.background
         z: -1000
     }
 

@@ -33,7 +33,7 @@ Rectangle {
         NumberAnimation { target: root; property: "ui"; from: 0; to: 1; duration: 1200; easing.type: Easing.OutCubic }
     }
 
-    Loader { anchors.fill: parent; source: "BackgroundVideo.qml"; opacity: root.ui }
+    Loader { anchors.fill: parent; sourceComponent: lock.background; opacity: root.ui }
 
     // Clock
     Item {

@@ -57,7 +57,7 @@ Rectangle {
     // Video
     Loader {
         anchors.fill: parent
-        source: "BackgroundVideo.qml"
+        sourceComponent: lock.background
     }
 
     // Vignette

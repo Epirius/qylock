@@ -34,7 +34,7 @@ Rectangle {
 
     // Background
     Rectangle { anchors.fill: parent; color: "#0c0a08" }
-    Loader { anchors.fill: parent; source: "BackgroundVideo.qml" }
+    Loader { anchors.fill: parent; sourceComponent: lock.background }
 
     // View Vignette
     RadialGradient {

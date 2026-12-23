@@ -1,4 +1,5 @@
 import QtQuick
+import QtMultimedia
 import Quickshell
 import Quickshell.Io
 import Quickshell.Services.Pam
@@ -12,6 +13,8 @@ import Quickshell.Services.Pam
 //   lock.busy              a password is being checked
 //   lock.user              the login name, what themes show
 //   lock.config            theme.conf's keys, as strings
+//   lock.background        the theme's bg.mp4, looped, cropped to fill:
+//                          `Loader { sourceComponent: lock.background }`
 //   lock.fingerprint       .enabled, .status (off, listening, failed,
 //                          exhausted, unavailable), .failedRounds: see
 //                          Fingerprint.qml; a match also emits succeeded()
@@ -27,6 +30,22 @@ Scope {
     readonly property var config: parse(themeConf.text())
     readonly property bool busy: pam.active
     readonly property var fingerprint: fprint
+
+    // Built here, the URL needs the theme's path: a relative one would
+    // resolve against this file.
+    readonly property Component background: Component {
+        VideoOutput {
+            id: video
+            fillMode: VideoOutput.PreserveAspectCrop
+
+            MediaPlayer {
+                source: "file://" + root.themePath + "/bg.mp4"
+                autoPlay: true
+                loops: MediaPlayer.Infinite
+                videoOutput: video
+            }
+        }
+    }
 
     signal succeeded()
     signal failed()
