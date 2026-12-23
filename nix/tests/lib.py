@@ -36,6 +36,16 @@ def lock_running() -> bool:
     return machine.execute("pgrep -f '[q]uickshell -p'")[0] == 0
 
 
+def wait_lock_exited() -> None:
+    machine.wait_until_fails("pgrep -f '[q]uickshell -p'", timeout=timedelta(seconds=15))
+
+
+def unlock_with_password() -> None:
+    machine.send_chars("foobar\n")
+    wait_locked(False)
+    wait_lock_exited()
+
+
 def start_lock(args: str = "", log: str = "/tmp/qylock.log") -> None:
     machine.succeed(alice(f"qylock {args} >{log} 2>&1 &"))
 

@@ -13,12 +13,6 @@ def lock(env: str = "QYLOCK_FINGERPRINT=1") -> None:
     wait_locked()
 
 
-def unlock_with_password() -> None:
-    machine.send_chars("foobar\n")
-    wait_locked(False)
-    machine.wait_until_fails("pgrep -f '[q]uickshell -p'", timeout=timedelta(seconds=15))
-
-
 boot()
 
 with subtest("a matching finger unlocks"):
@@ -27,7 +21,7 @@ with subtest("a matching finger unlocks"):
     machine.sleep(3)
     assert hypr_locked()
     wait_locked(False)
-    machine.wait_until_fails("pgrep -f '[q]uickshell -p'", timeout=timedelta(seconds=15))
+    wait_lock_exited()
 
 with subtest("without QYLOCK_FINGERPRINT, no finger is asked for"):
     lock(env="")

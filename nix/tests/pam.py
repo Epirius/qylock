@@ -2,12 +2,6 @@ def failures() -> int:
     return int(machine.succeed("journalctl -b --no-pager | grep -c 'pam_unix(qylock:auth): authentication failure' || true").strip())
 
 
-def unlock() -> None:
-    machine.send_chars("foobar\n")
-    wait_locked(False)
-    machine.wait_until_fails("pgrep -f '[q]uickshell -p'", timeout=timedelta(seconds=15))
-
-
 boot()
 
 with subtest("passwords are checked by the qylock PAM service"):
@@ -30,7 +24,7 @@ with subtest("a password typed while the last is still checked replaces it"):
     machine.send_chars("wrong\n")
     machine.send_chars("foobar\n")
     wait_locked(False)
-    machine.wait_until_fails("pgrep -f '[q]uickshell -p'", timeout=timedelta(seconds=15))
+    wait_lock_exited()
 
 with subtest("without its PAM service it fails, and stays locked"):
     target = machine.succeed("readlink /etc/pam.d/qylock").strip()
@@ -44,4 +38,4 @@ with subtest("without its PAM service it fails, and stays locked"):
     assert hypr_locked()
     machine.succeed(f"ln -s {target} /etc/pam.d/qylock")
     machine.sleep(2)
-    unlock()
+    unlock_with_password()

@@ -14,8 +14,6 @@ with subtest("a wrong password keeps it locked"):
     machine.screenshot("wrong-password")
 
 with subtest("the right password unlocks"):
-    machine.send_chars("foobar\n")
-    wait_locked(False)
-    machine.wait_until_fails("pgrep -f '[q]uickshell -p'", timeout=timedelta(seconds=15))
+    unlock_with_password()
     machine.screenshot("unlocked")
 

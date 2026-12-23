@@ -2,12 +2,6 @@ def lock_count() -> int:
     return len(machine.execute("pgrep -f '[q]uickshell -p'")[1].split())
 
 
-def unlock() -> None:
-    machine.send_chars("foobar\n")
-    wait_locked(False)
-    machine.wait_until_fails("pgrep -f '[q]uickshell -p'", timeout=timedelta(seconds=15))
-
-
 boot()
 
 with subtest("a second qylock at the same time doesn't start"):
@@ -16,7 +10,7 @@ with subtest("a second qylock at the same time doesn't start"):
     machine.sleep(3)
     print(machine.succeed("cat /tmp/a.log /tmp/b.log"))
     assert lock_count() == 1
-    unlock()
+    unlock_with_password()
 
 with subtest("when another locker takes over and unlocks, qylock exits"):
     start_lock("--theme sword")
@@ -27,7 +21,7 @@ with subtest("when another locker takes over and unlocks, qylock exits"):
     machine.screenshot("hyprlock-took-over")
     machine.send_chars("foobar\n")
     wait_locked(False)
-    machine.wait_until_fails("pgrep -f '[q]uickshell -p'", timeout=timedelta(seconds=15))
+    wait_lock_exited()
     machine.wait_until_fails("pgrep -x hyprlock", timeout=timedelta(seconds=15))
     machine.succeed("grep 'Another lock client unlocked the session' /tmp/qylock.log")
 
@@ -35,7 +29,7 @@ with subtest("locking works again afterwards"):
     start_lock("--theme sword")
     wait_locked()
     machine.sleep(3)
-    unlock()
+    unlock_with_password()
 
 with subtest("a theme that doesn't exist exits 1 before locking"):
     status, out = machine.execute(alice("qylock --theme no-such-theme"))
@@ -58,12 +52,12 @@ with subtest("another lock takes over the session and unlocks it"):
     machine.sleep(5)
     assert lock_running()
     machine.screenshot("taken-over")
-    unlock()
+    unlock_with_password()
 
 with subtest("repeated lock and unlock leaves nothing behind"):
     for _ in range(3):
         start_lock("--theme sword")
         wait_locked()
         machine.sleep(3)
-        unlock()
+        unlock_with_password()
     assert lock_count() == 0

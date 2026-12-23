@@ -1,9 +1,3 @@
-def unlock_with_password() -> None:
-    machine.send_chars("foobar\n")
-    wait_locked(False)
-    machine.wait_until_fails("pgrep -f '[q]uickshell -p'", timeout=timedelta(seconds=15))
-
-
 def lock_and_wait(args: str, env: str = "") -> None:
     machine.succeed(alice(f"{env} qylock {args} >/tmp/qylock.log 2>&1 &"))
     wait_locked()
@@ -49,14 +43,14 @@ with subtest("--preview shows the theme in a window without locking"):
     assert not hypr_locked()
     machine.screenshot("preview")
     machine.send_chars("foobar\n")
-    machine.wait_until_fails("pgrep -f '[q]uickshell -p'", timeout=timedelta(seconds=15))
+    wait_lock_exited()
     assert not hypr_locked()
 
 with subtest("--grace: a key unlocks without a password until it ends"):
     lock_and_wait("--theme sword --grace 60")
     machine.send_chars("x")
     wait_locked(False)
-    machine.wait_until_fails("pgrep -f '[q]uickshell -p'", timeout=timedelta(seconds=15))
+    wait_lock_exited()
 
     lock_and_wait("--theme sword --grace 1")
     # Typed into the password field: a wrong password.
