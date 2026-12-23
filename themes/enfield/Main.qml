@@ -185,6 +185,8 @@ Rectangle {
         width: 360 * s
         spacing: 0 * s
         opacity: root.ui
+        // Shaken by this, not by x: anchors hold x.
+        transform: Translate { id: shake }
 
         // User
         Text {
@@ -373,11 +375,11 @@ Rectangle {
     // Animation
     SequentialAnimation {
         id: shakeAnim
-        NumberAnimation { target: loginPanel; property: "x"; to: loginPanel.x + 10; duration: 50 }
-        NumberAnimation { target: loginPanel; property: "x"; to: loginPanel.x - 9;  duration: 50 }
-        NumberAnimation { target: loginPanel; property: "x"; to: loginPanel.x + 7;  duration: 50 }
-        NumberAnimation { target: loginPanel; property: "x"; to: loginPanel.x - 5;  duration: 50 }
-        NumberAnimation { target: loginPanel; property: "x"; to: loginPanel.x;      duration: 50 }
+        NumberAnimation { target: shake; property: "x"; to: 10; duration: 50 }
+        NumberAnimation { target: shake; property: "x"; to: -9; duration: 50 }
+        NumberAnimation { target: shake; property: "x"; to: 7;  duration: 50 }
+        NumberAnimation { target: shake; property: "x"; to: -5; duration: 50 }
+        NumberAnimation { target: shake; property: "x"; to: 0;  duration: 50 }
     }
 
     // UI

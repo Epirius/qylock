@@ -119,6 +119,8 @@ Rectangle {
         width: 340 * s
         height: loginCol.implicitHeight
         opacity: root.ui
+        // Shaken by this, not by x: anchors hold x.
+        transform: Translate { id: shake }
 
         Column {
             id: loginCol
@@ -259,11 +261,11 @@ Rectangle {
     // Error Animation
     SequentialAnimation {
         id: shakeAnim
-        NumberAnimation { target: loginPanel; property: "x"; to: loginPanel.x + 10; duration: 45 }
-        NumberAnimation { target: loginPanel; property: "x"; to: loginPanel.x - 8;  duration: 45 }
-        NumberAnimation { target: loginPanel; property: "x"; to: loginPanel.x + 6;  duration: 45 }
-        NumberAnimation { target: loginPanel; property: "x"; to: loginPanel.x - 4;  duration: 45 }
-        NumberAnimation { target: loginPanel; property: "x"; to: loginPanel.x;      duration: 45 }
+        NumberAnimation { target: shake; property: "x"; to: 10; duration: 45 }
+        NumberAnimation { target: shake; property: "x"; to: -8; duration: 45 }
+        NumberAnimation { target: shake; property: "x"; to: 6;  duration: 45 }
+        NumberAnimation { target: shake; property: "x"; to: -4; duration: 45 }
+        NumberAnimation { target: shake; property: "x"; to: 0;  duration: 45 }
     }
 
     // Footer Area

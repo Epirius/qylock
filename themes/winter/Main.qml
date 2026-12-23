@@ -129,6 +129,8 @@ Item {
                         }
                         property bool wasClicked: false
                         onActiveFocusChanged: if (!activeFocus && text.length === 0) wasClicked = false
+                        // Shaken by this, not by x: anchors hold x.
+                        transform: Translate { id: shake }
 
                         Text {
                             anchors.centerIn: parent
@@ -160,11 +162,11 @@ Item {
 
                         SequentialAnimation {
                             id: errorShake
-                            NumberAnimation { target: passInput; property: "x"; to: -10 * s; duration: 50 }
-                            NumberAnimation { target: passInput; property: "x"; to:  10 * s; duration: 50 }
-                            NumberAnimation { target: passInput; property: "x"; to: -10 * s; duration: 50 }
-                            NumberAnimation { target: passInput; property: "x"; to:  10 * s; duration: 50 }
-                            NumberAnimation { target: passInput; property: "x"; to:  0;      duration: 50 }
+                            NumberAnimation { target: shake; property: "x"; to: -10 * s; duration: 50 }
+                            NumberAnimation { target: shake; property: "x"; to:  10 * s; duration: 50 }
+                            NumberAnimation { target: shake; property: "x"; to: -10 * s; duration: 50 }
+                            NumberAnimation { target: shake; property: "x"; to:  10 * s; duration: 50 }
+                            NumberAnimation { target: shake; property: "x"; to:  0;      duration: 50 }
                         }
                     }
 
