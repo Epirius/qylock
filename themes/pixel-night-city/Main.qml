@@ -1,7 +1,6 @@
 import QtQuick
 import QtQuick.Window
 import Qt5Compat.GraphicalEffects
-import SddmComponents 2.0
 
 // Night City
 Rectangle {
@@ -14,9 +13,6 @@ Rectangle {
     readonly property real s: Screen.height / 768
     id: root; width: Screen.width; height: Screen.height; color: "#060810"
     
-    property bool isQuickshell: typeof sddm === "undefined" || sddm.hostName === undefined
-    property int sessionIndex: (typeof sessionModel !== "undefined" && sessionModel.lastIndex >= 0) ? sessionModel.lastIndex : 0
-    property int userIndex: userModel.lastIndex >= 0 ? userModel.lastIndex : 0
     property real ui: 0
 
     readonly property color signTeal: "#50c8d8"
@@ -25,12 +21,6 @@ Rectangle {
     readonly property color textWhite: "#e8e4f0"
 
     FontLoader { id: pf; source: "font/PixelifySans-Bold.ttf" }
-    
-    ListView { id: sessionHelper; model: typeof sessionModel !== "undefined" ? sessionModel : null; currentIndex: root.sessionIndex; opacity: 0; width: 100; height: 100; z: -100; delegate: Item { property string sName: model.name || "" } }
-    ListView { id: userHelper; model: typeof userModel !== "undefined" ? userModel : null; currentIndex: root.userIndex; opacity: 0; width: 100; height: 100; z: -100; delegate: Item { property string uName: model.realName || model.name || ""; property string uLogin: model.name || "" } }
-
-    // Auto-focus fix for Quickshell (Loader does not propagate focus: true)
-    Timer { interval: 300; running: true; onTriggered: pwd.forceActiveFocus() }
 
     Component.onCompleted: { fadeAnim.start() }
     NumberAnimation { id: fadeAnim; target: root; property: "ui"; from: 0; to: 1; duration: 1500; easing.type: Easing.OutSine }
@@ -67,31 +57,6 @@ Rectangle {
     }
 
     // HUD Units
-
-    // Power Section
-    Row {
-        anchors.top: parent.top; anchors.right: parent.right; anchors.margins: 40 * s; spacing: 30 * s; opacity: root.ui
-        Repeater {
-            model: [{l: (sessionHelper.currentItem && sessionHelper.currentItem.sName ? sessionHelper.currentItem.sName : "Session").toUpperCase(), a: 2}, {l: "REBOOT", a: 0}, {l: "OFF", a: 1}]
-            delegate: Item {
-                visible: modelData.a === 2 ? !root.isQuickshell : true
-                width: pmt.implicitWidth; height: 30 * s
-                Text {
-                    id: pmt; anchors.centerIn: parent; text: modelData.l
-                    color: pm.containsMouse ? "white" : (modelData.a === 2 ? root.signPink : root.signTeal)
-                    font.family: pf.name; font.pixelSize: 10 * s; font.letterSpacing: 2 * s
-                    layer.enabled: true; layer.effect: DropShadow { color: "#80000000"; radius: 4; samples: 8; horizontalOffset: 1; verticalOffset: 1 }
-                    Behavior on color { ColorAnimation { duration: 150 } }
-                }
-                Rectangle {
-                    anchors.bottom: pmt.bottom; anchors.bottomMargin: -4 * s; anchors.horizontalCenter: parent.horizontalCenter
-                    width: pm.containsMouse ? parent.width : 0; height: 1 * s; color: modelData.a === 2 ? root.signPink : root.signTeal; opacity: 0.8
-                    Behavior on width { NumberAnimation { duration: 200 } }
-                }
-                MouseArea { id: pm; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: { if (modelData.a === 0) { if (typeof sddm !== "undefined") sddm.reboot() } else if (modelData.a === 1) { if (typeof sddm !== "undefined") sddm.powerOff() } else if (typeof sessionModel !== "undefined" && sessionModel.rowCount() > 0) root.sessionIndex = (root.sessionIndex + 1) % sessionModel.rowCount() } }
-            }
-        }
-    }
 
     // Clock Section
     Column {
@@ -137,17 +102,10 @@ Rectangle {
             width: unt.implicitWidth; height: unt.implicitHeight
             Text {
                 id: unt
-                text: ((userHelper.currentItem && userHelper.currentItem.uName) ? userHelper.currentItem.uName : (userModel.lastUser || "User")).toUpperCase()
-                color: unm.containsMouse ? "white" : root.textWhite; font.family: pf.name; font.pixelSize: 22 * s; font.letterSpacing: 6 * s
+                text: lock.realName.toUpperCase()
+                color: root.textWhite; font.family: pf.name; font.pixelSize: 22 * s; font.letterSpacing: 6 * s
                 layer.enabled: true; layer.effect: DropShadow { color: "#80000000"; radius: 4; samples: 8; horizontalOffset: 1; verticalOffset: 1 }
-                Behavior on color { ColorAnimation { duration: 150 } }
             }
-            Rectangle {
-                anchors.bottom: unt.bottom; anchors.bottomMargin: -6 * s; anchors.horizontalCenter: parent.horizontalCenter
-                width: unm.containsMouse ? parent.width : 0; height: 1 * s; color: root.signPink; opacity: 0.8
-                Behavior on width { NumberAnimation { duration: 200 } }
-            }
-            MouseArea { id: unm; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: { if (typeof userModel !== "undefined" && userModel.rowCount() > 0) root.userIndex = (root.userIndex + 1) % userModel.rowCount() } }
         }
 
         // Pass Field
@@ -195,8 +153,8 @@ Rectangle {
     }
 
     Connections {
-        target: typeof sddm !== "undefined" ? sddm : null
-        function onLoginFailed() { err.text = "ACCESS DENIED"; pwd.text = ""; pwd.focus = true }
+        target: lock
+        function onFailed() { err.text = "ACCESS DENIED" }
     }
-    function doLogin() { if (pwd.text.length === 0) return; var u = (userHelper.currentItem && userHelper.currentItem.uLogin) ? userHelper.currentItem.uLogin : (typeof userModel !== "undefined" ? userModel.lastUser : ""); if (typeof sddm !== "undefined") sddm.login(u, pwd.text, root.sessionIndex) }
+    function doLogin() { lock.unlock(pwd.text); pwd.text = "" }
 }
