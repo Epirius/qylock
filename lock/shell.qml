@@ -37,6 +37,8 @@ ShellRoot {
         themePath: shellRoot.themePath
         preview: shellRoot.preview
         onBroken: (reason) => shellRoot.fail(reason)
+        // A moment for the theme to show it took the password.
+        onSucceeded: shellRoot.unlock(100)
     }
 
     // Input during grace. Before graceStart: the clock was set back.
@@ -52,12 +54,6 @@ ShellRoot {
         inGrace = false;
         unlockTimer.interval = delay;
         unlockTimer.start();
-    }
-
-    Connections {
-        target: lock
-        // Lets the theme play its unlock animation.
-        function onSucceeded() { shellRoot.unlock(parseInt(lock.config.unlockDelay) || 100); }
     }
 
     // Ends grace without input; graceUnlock() checks the time itself.

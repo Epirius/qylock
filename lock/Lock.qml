@@ -7,8 +7,7 @@ import Quickshell.Services.Pam
 //   lock.unlock(password)  check a password; the session's user, always.
 //                          One given during a check waits for it to end
 //   lock.succeeded()       signal: the password was right; the lock ends
-//                          after `unlockDelay` ms (theme.conf), for an
-//                          animation
+//                          100 ms later
 //   lock.failed()          signal: wrong, or the check failed
 //   lock.busy              a password is being checked
 //   lock.user              the login name, what themes show
