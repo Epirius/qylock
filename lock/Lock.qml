@@ -9,15 +9,16 @@ import Quickshell.Services.Pam
 //   lock.succeeded()       signal: the password was right; the lock ends
 //                          100 ms later
 //   lock.failed()          signal: wrong, or the check failed
-//   lock.busy              a password is being checked
 //   lock.user              the login name, what themes show
 //   lock.background        the theme's bg.mp4, looped, cropped to fill:
 //                          `Loader { sourceComponent: lock.background }`
-//   lock.fingerprint       .enabled, .status (off, listening, failed,
-//                          exhausted, unavailable), .failedRounds: see
-//                          Fingerprint.qml; a match also emits succeeded()
 // The shell gives the theme focus: a theme marks its password field
 // `focus: true` and never takes focus itself, except on a click.
+//
+// For the shell, which shows what a fingerprint did over every theme:
+// `fingerprint` (.enabled, .status: off, listening, failed, exhausted,
+// unavailable; .failedRounds: see Fingerprint.qml). A match also emits
+// succeeded().
 Scope {
     id: root
 
@@ -25,7 +26,6 @@ Scope {
     property bool preview: false
 
     readonly property string user: Quickshell.env("USER") || ""
-    readonly property bool busy: pam.active
     readonly property var fingerprint: fprint
 
     // Built here, the URL needs the theme's path: a relative one would
