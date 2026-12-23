@@ -15,68 +15,49 @@ infrastructure.
 
 ## Where things are
 
-Committed on `main`, oldest first (pushed up to the last-of-us removal):
+`main` (pushed up to the ninesols removal; the rest is local until Felix
+says to push):
 
-- Removed: 19 themes Felix doesn't want, the installers (`sddm.sh`, `qt5.sh`,
-  `quickshell.sh`), upstream's Nix packaging, the gallery (`Assets/`),
-  `.github/`, the unused `QtGraphicalEffects` shim, the X11 fallback, the
-  shim's session lookup. Audio stripped from all videos (no re-encode).
-- `flake.nix` + `nix/package.nix`: `packages.x86_64-linux.default`, with a
-  `fonts` argument (`{ <theme> = [ ./file.ttf ]; }`, copied into
-  `themes/<theme>/font/`). nixpkgs pinned to alv-nix's revision.
-- `nix/tests/`: VM tests (`checks.x86_64-linux.{launcher,lifecycle,pam,unlock}`).
-- `fix: make the lock's lifecycle fail closed` and `fix: check passwords
-  with a qylock PAM service` (details under "Security fixes" below).
-- Renamed `quickshell-lockscreen/` → `lock/`, `lock.sh` → `lock/qylock`,
-  `lock_shell.qml` → `lock/shell.qml`.
-- Removed the `last-of-us` theme.
-- `feat: pick a random theme, add --theme and --preview`: the launcher
-  (`lock/qylock`: random theme by default, never the last one again;
-  `--theme`, `--preview`, bad arguments exit 2), preview in
-  `lock/shell.qml`, `nix/tests/launcher.py`. Not pushed yet. `--grace` was
-  dropped before committing (see step 3).
+- Removed: the themes Felix doesn't want, the installers, upstream's Nix
+  packaging, the gallery, `.github/`, the X11 fallback, every SDDM shim.
+  Audio stripped from the videos.
+- `flake.nix` + `nix/package.nix`: `packages.x86_64-linux.default`, with
+  `fonts` (`{ <theme> = [ ./file.ttf ]; }`, copied into
+  `themes/<theme>/font/`) and `fingerprint` (sets `QYLOCK_FINGERPRINT=1`)
+  arguments. nixpkgs pinned to alv-nix's revision.
+- `lock/qylock`: the launcher (random theme, never the last one again;
+  `--theme`, `--grace`, `--preview`; bad arguments exit 2).
+- `lock/shell.qml`: the session lock, grace, the fingerprint hint.
+- `lock/Lock.qml`: what themes get as `lock` (header comment: `unlock()`,
+  `succeeded`/`failed`, `busy`, `user`/`realName`, `config` from
+  `theme.conf` through `FileView`, `fingerprint`). Themes mark their
+  password field `focus: true` and never take focus themselves (only on a
+  click): the shell gives focus through `focus: true` down its loaders,
+  which is what lets grace hand the keys back. Themes clear the field on
+  Enter. No user/session pickers, no power buttons (Felix's call).
+- `lock/Fingerprint.qml`: a second PAM conversation on `qylock-fprint`
+  (from `/etc/pam.d`, alv-nix declares it: `auth required pam_fprintd.so`;
+  `required` so pam_fprintd's own result comes through). Rounds without a
+  match count (3, then only the password); errors (timeout, no reader,
+  suspend) retry with backoff, forever.
+- `nix/tests/`: VM tests (`checks.x86_64-linux.{fingerprint,launcher,
+  lifecycle,pam,unlock}`).
 
-19 themes remain. Only `star-rail` is missing its font (DIN Next, one
-`.ttf`; Felix supplies it through alv-nix). Upstream's other proprietary
-fonts belonged to removed themes.
+19 themes. Only `star-rail` is missing its font (DIN Next, one `.ttf`;
+alv-nix passes DINish until Felix supplies it).
 
-## Next steps, in order
+## Next steps
 
-1. ~~Commit the launcher without `--grace`.~~ Done. Why grace was dropped
-   for now: during grace the theme was disabled, and themes focus their own
-   password field on a timer (`sword`: 300 ms). Keys during grace worked
-   (the shell took focus back), but after grace typing didn't reach the
-   password field. The theme port (step 3) gives the shell control of
-   focus, which is where grace belongs. Until then the idle lock in alv-nix
-   stays `hyprlock --grace 5`.
-2. **alv-nix integration**: see alv-nix `PLAN.md`, "Lock screen". Then Felix
-   tries it on the laptop. Things only checkable there: fingerprint
-   (hyprlock fallback), lid close + suspend shows the lock on resume (not
-   the desktop), video CPU/battery while locked with screens off, several
-   monitors.
-3. **Port the themes to a Quickshell-native API and delete the shims**
-   (agreed in principle; do after Felix has used it). Replace
-   `lock/shim/SddmShim.qml` and `lock/imports/` (`SddmComponents`,
-   `QtMultimedia`) with one object themes get, e.g. `lock`:
-   `lock.unlock(password)`, signals `succeeded`/`failed`, `lock.busy`,
-   `lock.config` (`theme.conf`), later `lock.fingerprint`. Per theme: drop
-   user/session pickers, the hidden `userHelper`/`sessionHelper` ListViews,
-   power buttons (Felix's call; reboot/poweroff from a lock screen were
-   questioned), `TextConstants`; clear the password field after Enter (now
-   it keeps the text, so a second try appends); let the shell decide
-   focus. The 10 `pixel-*` themes share most code. One commit per theme or family. Then bring back `--grace`.
-   Also: replace the shim's XHR `theme.conf` loading with Quickshell's
-   `FileView` and drop `QML_XHR_ALLOW_FILE_READ`. Check each ported theme
-   with `qylock --preview --theme <name>`.
-4. **Fingerprint** (after the port): take upstream PR #105
-   (`gh pr diff 105 -R Darkkal44/qylock`), a second `PamContext` running
-   `pam_fprintd` beside the password one. Changes: PAM service
-   `qylock-fprint` from `/etc/pam.d` (declared in alv-nix with the absolute
-   `pam_fprintd.so` path), not the repo's `pam.d/`; on/off from an env var
-   alv-nix sets instead of probing `fprintd-list`; don't give up for good
-   after 5 errors (suspend makes fprintd error). alv-nix's
-   `fingerprint-wake` service (D-Bus `VerifyStatus`) already works for any
-   fprintd client.
+1. ~~Commit the launcher without `--grace`.~~ Done.
+2. ~~alv-nix integration~~ Done (alv-nix `PLAN.md`, "Lock screen", has
+   what Felix still tests on the laptop).
+3. ~~Port the themes to the `lock` object, delete the shims, bring back
+   `--grace`.~~ Done. Left alone, from the original themes: enfield's and
+   winter's shake animate `x` on an anchored item (probably doesn't move);
+   star-rail's failure handler overwrites its line's focus colour.
+4. ~~Fingerprint~~ Done, from upstream PR #105 adapted (see above). Only
+   checked in the VM with stand-in PAM modules: the real reader is
+   Felix's to try.
 5. Later, maybe: show the theme on one monitor only (video is decoded per
    monitor); upstream PR #97 (`omarchy-orbital` theme, could follow Omarchy
    colors).
@@ -122,8 +103,13 @@ has the helpers. Gotchas learned the hard way:
   sandbox; the driver bakes the test script in, so rebuild it after edits.
 - Pointer input doesn't reach Hyprland in the VM (QEMU `mouse_move`,
   `wlrctl` both failed); only keys work. Don't spend time on it.
-- Some themes don't take a password typed right after locking (intro
-  animations, e.g. `field`); tests use `sword` and `pixel-dusk-city`.
+- Keys typed in the first second or two after the lock shows can be lost
+  (the surface isn't focused yet): sleep a few seconds before typing.
+- `nix/tests/fingerprint.py` writes `/etc/pam.d/qylock-fprint` itself
+  (`pam_exec` + `sleep` for a matching finger, `pam_deny` for none).
+- Headless theme screenshots without a VM: sway with
+  `WLR_BACKENDS=headless`, `qylock --preview`, `grim`; `wtype -s 500 -d 80`
+  to type (without the delays keys are lost).
 - `machine.sleep()` takes int or `timedelta`, not float (type check).
 - Hyprland shows a "started without start-hyprland" notice; harmless.
 - Theme videos need Qt Multimedia's plugin path (`QT_PLUGIN_PATH`), not only
