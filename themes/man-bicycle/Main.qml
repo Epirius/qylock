@@ -2,7 +2,6 @@ import QtQuick
 import QtQuick.Window
 import Qt5Compat.GraphicalEffects as Gfx
 import Qt.labs.folderlistmodel
-import SddmComponents 2.0
 
 Rectangle {
     // Wayland Cursor Fix
@@ -20,17 +19,11 @@ Rectangle {
     readonly property color cGold:  "#e9a820"
     readonly property color cWhite: "#ffffff"
 
-    property int sessionIndex: (typeof sessionModel !== "undefined" && sessionModel.lastIndex >= 0) ? sessionModel.lastIndex : 0
-    property int userIndex:    (typeof userModel    !== "undefined" && userModel.lastIndex    >= 0) ? userModel.lastIndex    : 0
     property real ui: 0
 
     FolderListModel { id: fontFolder; folder: Qt.resolvedUrl("font"); nameFilters: ["*.ttf", "*.otf"] }
     FontLoader      { id: mainFont;   source: fontFolder.count > 0 ? "font/" + fontFolder.get(0, "fileName") : "" }
 
-    ListView { id: sessionHelper; model: typeof sessionModel !== "undefined" ? sessionModel : null; currentIndex: root.sessionIndex; opacity: 0; width: 1; height: 1; delegate: Item { property string sName: model.name || "" } }
-    ListView { id: userHelper;    model: typeof userModel    !== "undefined" ? userModel    : null; currentIndex: root.userIndex;    opacity: 0; width: 1; height: 1; delegate: Item { property string uName: model.realName || model.name || ""; property string uLogin: model.name || "" } }
-
-    Timer { interval: 300; running: true; onTriggered: pwd.forceActiveFocus() }
     Component.onCompleted: { fadeAnim.start() }
     NumberAnimation { id: fadeAnim; target: root; property: "ui"; from: 0; to: 1; duration: 1200; easing.type: Easing.OutCubic }
 
@@ -82,22 +75,14 @@ Rectangle {
 
         // Username
         Text {
-            id: userDisp
             anchors.right: parent.right
-            text: ((userHelper.currentItem && userHelper.currentItem.uName)
-                   ? userHelper.currentItem.uName
-                   : (typeof userModel !== "undefined" ? userModel.lastUser : "user")).toLowerCase()
-            color: userMa.containsMouse ? cGold : cWhite
+            text: lock.realName.toLowerCase()
+            color: cWhite
             font.family: mainFont.name; font.pixelSize: 34 * s
             font.weight: Font.Light; font.letterSpacing: 3 * s
             horizontalAlignment: Text.AlignRight
             layer.enabled: true
             layer.effect: Gfx.DropShadow { color: "#25000000"; radius: 8; samples: 15 }
-            Behavior on color { ColorAnimation { duration: 200 } }
-            MouseArea {
-                id: userMa; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
-                onClicked: { if (typeof userModel !== "undefined") root.userIndex = (root.userIndex + 1) % userModel.rowCount() }
-            }
         }
 
         Item { width: 1; height: 40 * s }
@@ -156,38 +141,6 @@ Rectangle {
 
         Item { width: 1; height: 30 * s }
 
-        // Actions
-        Row {
-            anchors.right: parent.right; spacing: 22 * s
-            Repeater {
-                model: [
-                    { l: "session", a: 0 },
-                    { l: "reboot",  a: 1 },
-                    { l: "power",   a: 2 }
-                ]
-                delegate: Text {
-                    text: (modelData.a === 0 && sessionHelper.currentItem)
-                          ? sessionHelper.currentItem.sName.toLowerCase() : modelData.l
-                    color: pm.containsMouse ? cGold : cWhite
-                    font.family: mainFont.name; font.pixelSize: 14 * s
-                    font.letterSpacing: 1.5 * s; font.weight: Font.Light
-                    opacity: pm.containsMouse ? 1.0 : 0.45
-                    layer.enabled: true
-                    layer.effect: Gfx.DropShadow { color: "#18000000"; radius: 4; samples: 9 }
-                    Behavior on opacity { NumberAnimation { duration: 200 } }
-                    Behavior on color   { ColorAnimation  { duration: 200 } }
-                    MouseArea {
-                        id: pm; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
-                        onClicked: {
-                            if      (modelData.a === 0) { if (typeof sessionModel !== "undefined") root.sessionIndex = (root.sessionIndex + 1) % sessionModel.rowCount() }
-                            else if (modelData.a === 1) { if (typeof sddm !== "undefined") sddm.reboot() }
-                            else if (modelData.a === 2) { if (typeof sddm !== "undefined") sddm.powerOff() }
-                        }
-                    }
-                }
-            }
-        }
-
         // Error
         Text {
             id: errorMsg
@@ -199,15 +152,12 @@ Rectangle {
 
     // Wiring
     Connections {
-        target: typeof sddm !== "undefined" ? sddm : null
-        function onLoginFailed() { errorMsg.text = "wrong password"; pwd.text = ""; pwd.focus = true }
+        target: lock
+        function onFailed() { errorMsg.text = "wrong password" }
     }
 
     function doLogin() {
-        if (pwd.text.length === 0) return
-        var u = (userHelper.currentItem && userHelper.currentItem.uLogin)
-                ? userHelper.currentItem.uLogin
-                : (typeof userModel !== "undefined" ? userModel.lastUser : "")
-        if (typeof sddm !== "undefined") sddm.login(u, pwd.text, root.sessionIndex)
+        lock.unlock(pwd.text)
+        pwd.text = ""
     }
 }
