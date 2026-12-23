@@ -26,9 +26,8 @@ with subtest("an empty Enter doesn't start PAM"):
     assert hypr_locked()
 
 with subtest("a password typed while the last is still checked replaces it"):
+    # Themes clear the field on Enter.
     machine.send_chars("wrong\n")
-    # Themes keep the text after Enter: select it, so typing replaces it.
-    machine.send_key("ctrl-a")
     machine.send_chars("foobar\n")
     wait_locked(False)
     machine.wait_until_fails("pgrep -f '[q]uickshell -p'", timeout=timedelta(seconds=15))
