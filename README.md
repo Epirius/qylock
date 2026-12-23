@@ -12,7 +12,7 @@ PAM services.
   holds the Wayland session lock (`ext-session-lock-v1`) and loads a theme on
   every screen.
 - `themes/<name>/`: one theme each (`Main.qml`, `theme.conf`, its background
-  and `font/`). `clockwork/` holds three variants.
+  and `font/`).
 
 ## Credits
 
@@ -21,7 +21,6 @@ contributors. Wallpapers and fonts, as credited upstream:
 
 | Theme | Wallpaper | Font |
 |:---|:---|:---|
-| Clockwork | [WallsFlow](https://wallsflow.com/live-wallpapers/abstract/321-clock-mechanism-live-wallpaper.html) | Outfit |
 | Dog Samurai | [MoeWalls](https://moewalls.com/others/doge-samurai-crying-live-wallpaper/) | Orbitron |
 | Enfield | [WallsFlow](https://wallsflow.com/live-wallpapers/games/777-arknights-endfield-sakura-sanctuary-live-wallpaper.html) | Orbitron |
 | Field | [MoeWalls](https://moewalls.com/anime/fading-away-live-wallpaper/) | Orbitron |

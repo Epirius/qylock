@@ -36,7 +36,7 @@ Committed on `main`, oldest first (pushed up to the last-of-us removal):
   `lock/shell.qml`, `nix/tests/launcher.py`. Not pushed yet. `--grace` was
   dropped before committing (see step 3).
 
-24 themes remain. Only `star-rail` is missing its font (DIN Next, one
+21 themes remain. Only `star-rail` is missing its font (DIN Next, one
 `.ttf`; Felix supplies it through alv-nix). Upstream's other proprietary
 fonts belonged to removed themes.
 
@@ -64,8 +64,7 @@ fonts belonged to removed themes.
    power buttons (Felix's call; reboot/poweroff from a lock screen were
    questioned), `TextConstants`; clear the password field after Enter (now
    it keeps the text, so a second try appends); let the shell decide
-   focus. The 10 `pixel-*` themes and the 3 `clockwork/*` variants share
-   most code. One commit per theme or family. Then bring back `--grace`.
+   focus. The 10 `pixel-*` themes share most code. One commit per theme or family. Then bring back `--grace`.
    Also: replace the shim's XHR `theme.conf` loading with Quickshell's
    `FileView` and drop `QML_XHR_ALLOW_FILE_READ`. Check each ported theme
    with `qylock --preview --theme <name>`.

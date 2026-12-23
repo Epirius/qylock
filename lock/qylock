@@ -30,7 +30,7 @@ while [ $# -gt 0 ]; do
 done
 
 if [ -z "$theme" ]; then
-    # Themes are the folders with a Main.qml (clockwork/ holds three).
+    # Themes are the folders with a Main.qml.
     mapfile -t all < <(cd "$themes" && find -L . -name Main.qml -printf '%h\n' | sed 's|^\./||' | sort)
     [ ${#all[@]} -gt 0 ] || { echo "qylock: no themes in $themes" >&2; exit 1; }
     last=$(cat "$state/last" 2>/dev/null || true)
