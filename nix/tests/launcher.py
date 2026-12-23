@@ -10,8 +10,8 @@ def theme_used(log: str = "/tmp/qylock.log") -> str:
 
 boot()
 
-# The launcher, not the themes, is under test: themes known to take a typed
-# password straight away in the VM.
+# The launcher, not the themes, is under test (unlock.py tries every theme):
+# a pool of two is enough to see the random pick.
 themes = ["pixel-dusk-city", "sword"]
 machine.succeed(
     "mkdir /tmp/pool && cd /tmp/pool && "
