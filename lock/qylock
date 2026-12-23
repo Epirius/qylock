@@ -60,6 +60,13 @@ if [ "$preview" = 1 ]; then
     exec quickshell -p "$dir/shell.qml"
 fi
 
+# Quickshell can't check a password without its PAM service: fail before
+# locking, so the caller falls back to another locker.
+if [ ! -e /etc/pam.d/qylock ]; then
+    echo "qylock: no PAM service qylock (/etc/pam.d/qylock)" >&2
+    exit 1
+fi
+
 # One lock at a time: Hyprland lets a second lock client take the session
 # over without telling the first.
 exec 9>"${XDG_RUNTIME_DIR:?}/qylock.lock"

@@ -73,3 +73,12 @@ with subtest("the launcher holds the single-instance lock, quickshell doesn't"):
     assert status == 0 and "another qylock is running" in out
     assert machine.succeed("pgrep -f '[q]uickshell -p'").split() == [pid]
     unlock_with_password()
+
+with subtest("without the qylock PAM service it exits 1 without locking"):
+    machine.succeed("mv /etc/pam.d/qylock /etc/pam.d/qylock.away")
+    status, out = machine.execute(alice("qylock --theme sword 2>&1"))
+    machine.succeed("mv /etc/pam.d/qylock.away /etc/pam.d/qylock")
+    print(out)
+    assert status == 1 and "PAM" in out
+    assert not hypr_locked()
+    assert not lock_running()
