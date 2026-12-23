@@ -59,7 +59,9 @@ Scope {
         config: "qylock-fprint"
 
         // pam_fprintd only informs; should anything ask, there's no answer.
-        onResponseRequiredChanged: if (responseRequired) respond("")
+        // On every message: responseRequiredChanged stays quiet when a prompt
+        // follows a prompt, and the round would wait forever.
+        onPamMessage: if (responseRequired) respond("")
 
         // Errors also end here, as PamResult.Error.
         onCompleted: (result) => {
