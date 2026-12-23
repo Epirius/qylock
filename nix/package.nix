@@ -5,8 +5,6 @@
   quickshell,
   qt6,
   coreutils,
-  findutils,
-  gnused,
   hyprland,
   util-linux,
   # Fingerprint unlock beside the password, through the qylock-fprint PAM
@@ -47,8 +45,6 @@ stdenvNoCC.mkDerivation {
         lib.makeBinPath [
           quickshell
           coreutils
-          findutils
-          gnused
           util-linux
         ]
       } \
