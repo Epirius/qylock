@@ -2,7 +2,6 @@ import QtQuick
 import QtQuick.Window
 import Qt5Compat.GraphicalEffects
 import Qt.labs.folderlistmodel
-import SddmComponents 2.0
 
 Rectangle {
     id: root
@@ -18,87 +17,19 @@ Rectangle {
     }
 
     readonly property real s: Screen.height / 768
-    property bool isQuickshell: typeof sddm === "undefined"
-    property int sessionIndex: (typeof sessionModel !== "undefined" && sessionModel.lastIndex >= 0) ? sessionModel.lastIndex : 0
-    property int userIndex: (typeof userModel !== "undefined" && userModel.lastIndex >= 0) ? userModel.lastIndex : 0
 
-    function getUserLogin() {
-        if (userHelper.currentItem && userHelper.currentItem.uLogin) {
-            return userHelper.currentItem.uLogin;
-        }
-        if (typeof userModel !== "undefined" && userModel) {
-            if (typeof userModel.data === "function" && typeof userModel.index === "function") {
-                var dataName = userModel.data(userModel.index(root.userIndex, 0), Qt.UserRole + 1);
-                if (dataName) return dataName;
-            }
-            if (userModel.lastUser) return userModel.lastUser;
-        }
-        return "";
-    }
-
-    function getUserDisplayName() {
-        if (userHelper.currentItem && userHelper.currentItem.uName) {
-            return userHelper.currentItem.uName;
-        }
-        if (typeof userModel !== "undefined" && userModel) {
-            if (typeof userModel.data === "function" && typeof userModel.index === "function") {
-                var realName = userModel.data(userModel.index(root.userIndex, 0), Qt.UserRole + 2);
-                if (realName) return realName;
-                var dataName = userModel.data(userModel.index(root.userIndex, 0), Qt.UserRole + 1);
-                if (dataName) return dataName;
-            }
-            if (userModel.lastUser) return userModel.lastUser;
-        }
-        return "USER";
-    }
-    
     // UI States
     property real ui1: 0
     property real ui2: 0
-    property real ui3: 0
     property string errorMessage: ""
 
     FontLoader { id: pfDot; source: "font/NDot55.otf" }
     readonly property string sansFont: "Roboto, Inter, sans-serif"
 
-    ListView {
-        id: sessionHelper
-        model: typeof sessionModel !== "undefined" ? sessionModel : null
-        currentIndex: root.sessionIndex
-        opacity: 0
-        width: 100
-        height: 100
-        z: -100
-        delegate: Item {
-            property string sName: model.name || ""
-        }
-    }
-
-    ListView {
-        id: userHelper
-        model: typeof userModel !== "undefined" ? userModel : null
-        currentIndex: root.userIndex
-        opacity: 0
-        width: 100
-        height: 100
-        z: -100
-        delegate: Item {
-            property string uName: model.realName || model.name || ""
-            property string uLogin: model.name || ""
-        }
-    }
-
-    Timer {
-        interval: 300
-        running: true
-        onTriggered: pwd.forceActiveFocus()
-    }
-
     Connections {
-        target: typeof sddm !== "undefined" ? sddm : null
-        function onLoginFailed() {
+        target: lock
+        function onFailed() {
             root.errorMessage = "ACCESS DENIED";
-            pwd.text = "";
             shakeAnim.start();
             errTimer.start();
         }
@@ -120,7 +51,6 @@ Rectangle {
         ParallelAnimation {
             NumberAnimation { target: root; property: "ui1"; from: 0; to: 1; duration: 900; easing.type: Easing.OutCubic }
             NumberAnimation { target: root; property: "ui2"; from: 0; to: 1; duration: 900; easing.type: Easing.OutCubic }
-            NumberAnimation { target: root; property: "ui3"; from: 0; to: 1; duration: 900; easing.type: Easing.OutCubic }
         }
     }
 
@@ -263,13 +193,9 @@ Rectangle {
                     width: Math.min(parent.width, (userNameText.implicitWidth + 48 * s))
                     height: 40 * s
                     radius: 20 * s
-                    color: userMouse.pressed ? "#b31018" : (userMouse.containsMouse ? "#ea1821" : "#222222")
-                    border.color: userMouse.containsMouse ? "#ea1821" : "#2a2a2a"
+                    color: "#222222"
+                    border.color: "#2a2a2a"
                     border.width: 1 * s
-                    scale: userMouse.pressed ? 0.96 : (userMouse.containsMouse ? 1.02 : 1.0)
-                    Behavior on color { ColorAnimation { duration: 150 } }
-                    Behavior on border.color { ColorAnimation { duration: 150 } }
-                    Behavior on scale { NumberAnimation { duration: 150; easing.type: Easing.OutBack } }
                     
                     Row {
                         anchors.centerIn: parent
@@ -279,15 +205,14 @@ Rectangle {
                             text: "•"
                             font.family: pfDot.source !== "" ? pfDot.name : root.sansFont
                             font.pixelSize: 14 * s
-                            color: userMouse.containsMouse ? "#ffffff" : "#ea1821"
-                            Behavior on color { ColorAnimation { duration: 150 } }
+                            color: "#ea1821"
                             anchors.verticalCenter: parent.verticalCenter
                         }
                         
                         Text {
                             id: userNameText
                             width: Math.min(implicitWidth, 160 * s); elide: Text.ElideRight
-                            text: root.getUserDisplayName().toUpperCase()
+                            text: lock.realName.toUpperCase()
                             font.family: pfDot.source !== "" ? pfDot.name : root.sansFont
                             font.pixelSize: 16 * s
                             font.letterSpacing: 1.5 * s
@@ -299,21 +224,8 @@ Rectangle {
                             text: "•"
                             font.family: pfDot.source !== "" ? pfDot.name : root.sansFont
                             font.pixelSize: 14 * s
-                            color: userMouse.containsMouse ? "#ffffff" : "#ea1821"
-                            Behavior on color { ColorAnimation { duration: 150 } }
+                            color: "#ea1821"
                             anchors.verticalCenter: parent.verticalCenter
-                        }
-                    }
-                    
-                    MouseArea {
-                        id: userMouse
-                        anchors.fill: parent
-                        hoverEnabled: true
-                        cursorShape: Qt.PointingHandCursor
-                        onClicked: {
-                            if (typeof userModel !== "undefined" && userModel && userModel.rowCount() > 0) {
-                                root.userIndex = (root.userIndex + 1) % userModel.rowCount();
-                            }
                         }
                     }
                 }
@@ -347,6 +259,7 @@ Rectangle {
                         cursorVisible: false
                         cursorDelegate: Item { width: 0; height: 0 }
                         selectionColor: "#d0d4d8"
+                        focus: true
                         
                         property bool wasClicked: false
                         onActiveFocusChanged: if (!activeFocus && text.length === 0) wasClicked = false
@@ -390,10 +303,8 @@ Rectangle {
                         }
                         
                         onAccepted: {
-                            if (typeof sddm !== "undefined" && sddm && pwd.text !== "") {
-                                let currentUser = root.getUserLogin();
-                                sddm.login(currentUser, pwd.text, root.sessionIndex);
-                            }
+                            lock.unlock(pwd.text);
+                            pwd.text = "";
                         }
                     }
                 }
@@ -446,199 +357,6 @@ Rectangle {
                                 pwd.accepted();
                             }
                         }
-                    }
-                }
-            }
-        }
-
-        // Actions
-        Rectangle {
-            width: 280 * s
-            height: 280 * s
-            radius: 48 * s
-            color: "#111111"
-            opacity: root.ui3
-            scale: 0.95 + (0.05 * root.ui3)
-            transform: Translate { y: (1 - root.ui3) * 40 * s }
-
-            Grid {
-                anchors.centerIn: parent
-                columns: 2
-                spacing: 16 * s
-                
-                // Power
-                Rectangle {
-                    width: 108 * s; height: 108 * s; radius: 54 * s
-                    color: powerMouse.pressed ? "#b31018" : (powerMouse.containsMouse ? "#ea1821" : "#222222")
-                    border.color: powerMouse.containsMouse ? "#ea1821" : "#2a2a2a"
-                    border.width: 1 * s
-                    scale: powerMouse.pressed ? 0.92 : (powerMouse.containsMouse ? 1.05 : 1.0)
-                    Behavior on color { ColorAnimation { duration: 150 } }
-                    Behavior on border.color { ColorAnimation { duration: 150 } }
-                    Behavior on scale { NumberAnimation { duration: 250; easing.type: Easing.OutBack } }
-                    
-                    Column {
-                        anchors.centerIn: parent
-                        spacing: 2 * s
-                        Text {
-                            text: "P"
-                            font.family: pfDot.name
-                            font.pixelSize: 36 * s
-                            color: "#ffffff"
-                            anchors.horizontalCenter: parent.horizontalCenter
-                        }
-                        Text {
-                            text: "POWER"
-                            font.family: root.sansFont
-                            font.pixelSize: 9 * s
-                            font.bold: true
-                            font.letterSpacing: 1 * s
-                            color: powerMouse.containsMouse ? "#ffffff" : "#888888"
-                            anchors.horizontalCenter: parent.horizontalCenter
-                        }
-                    }
-                    
-                    MouseArea {
-                        id: powerMouse
-                        anchors.fill: parent
-                        hoverEnabled: true
-                        cursorShape: Qt.PointingHandCursor
-                        onClicked: if (typeof sddm !== "undefined" && sddm && sddm.powerOff) sddm.powerOff();
-                    }
-                }
-                
-                // Session
-                Rectangle {
-                    width: 108 * s; height: 108 * s; radius: 54 * s
-                    color: sessionMouse.pressed ? "#d0d0d0" : (sessionMouse.containsMouse ? "#ffffff" : "#222222")
-                    border.color: sessionMouse.containsMouse ? "#ffffff" : "#2a2a2a"
-                    border.width: 1 * s
-                    scale: sessionMouse.pressed ? 0.92 : (sessionMouse.containsMouse ? 1.05 : 1.0)
-                    Behavior on color { ColorAnimation { duration: 150 } }
-                    Behavior on border.color { ColorAnimation { duration: 150 } }
-                    Behavior on scale { NumberAnimation { duration: 250; easing.type: Easing.OutBack } }
-                    
-                    Column {
-                        anchors.centerIn: parent
-                        spacing: 2 * s
-                        width: parent.width - 16 * s
-                        Text {
-                            text: "S"
-                            font.family: pfDot.name
-                            font.pixelSize: 36 * s
-                            color: sessionMouse.containsMouse ? "#111111" : "#ffffff"
-                            anchors.horizontalCenter: parent.horizontalCenter
-                            Behavior on color { ColorAnimation { duration: 150 } }
-                        }
-                        Text {
-                            text: ((sessionHelper.currentItem && sessionHelper.currentItem.sName) ? sessionHelper.currentItem.sName : "PLASMA").toUpperCase()
-                            font.family: root.sansFont
-                            font.pixelSize: 8 * s
-                            font.bold: true
-                            font.letterSpacing: 0.5 * s
-                            color: sessionMouse.containsMouse ? "#111111" : "#888888"
-                            anchors.horizontalCenter: parent.horizontalCenter
-                            elide: Text.ElideRight
-                            width: parent.width
-                            horizontalAlignment: Text.AlignHCenter
-                            Behavior on color { ColorAnimation { duration: 150 } }
-                        }
-                    }
-                    
-                    MouseArea {
-                        id: sessionMouse
-                        anchors.fill: parent
-                        hoverEnabled: true
-                        cursorShape: Qt.PointingHandCursor
-                        onClicked: {
-                            if (typeof sessionModel !== "undefined" && sessionModel && sessionModel.rowCount() > 0) {
-                                root.sessionIndex = (root.sessionIndex + 1) % sessionModel.rowCount();
-                            }
-                        }
-                    }
-                }
-
-                // Reboot
-                Rectangle {
-                    width: 108 * s; height: 108 * s; radius: 54 * s
-                    color: rebootMouse.pressed ? "#d0d0d0" : (rebootMouse.containsMouse ? "#ffffff" : "#222222")
-                    border.color: rebootMouse.containsMouse ? "#ffffff" : "#2a2a2a"
-                    border.width: 1 * s
-                    scale: rebootMouse.pressed ? 0.92 : (rebootMouse.containsMouse ? 1.05 : 1.0)
-                    Behavior on color { ColorAnimation { duration: 150 } }
-                    Behavior on border.color { ColorAnimation { duration: 150 } }
-                    Behavior on scale { NumberAnimation { duration: 250; easing.type: Easing.OutBack } }
-                    
-                    Column {
-                        anchors.centerIn: parent
-                        spacing: 2 * s
-                        Text {
-                            text: "R"
-                            font.family: pfDot.name
-                            font.pixelSize: 36 * s
-                            color: rebootMouse.containsMouse ? "#111111" : "#ffffff"
-                            anchors.horizontalCenter: parent.horizontalCenter
-                            Behavior on color { ColorAnimation { duration: 150 } }
-                        }
-                        Text {
-                            text: "REBOOT"
-                            font.family: root.sansFont
-                            font.pixelSize: 9 * s
-                            font.bold: true
-                            font.letterSpacing: 1 * s
-                            color: rebootMouse.containsMouse ? "#111111" : "#888888"
-                            anchors.horizontalCenter: parent.horizontalCenter
-                            Behavior on color { ColorAnimation { duration: 150 } }
-                        }
-                    }
-                    
-                    MouseArea {
-                        id: rebootMouse
-                        anchors.fill: parent
-                        hoverEnabled: true
-                        cursorShape: Qt.PointingHandCursor
-                        onClicked: if (typeof sddm !== "undefined" && sddm && sddm.reboot) sddm.reboot();
-                    }
-                }
-
-                // Suspend
-                Rectangle {
-                    width: 108 * s; height: 108 * s; radius: 54 * s
-                    color: suspendMouse.pressed ? "#1a1a1a" : (suspendMouse.containsMouse ? "#333333" : "#222222")
-                    border.color: suspendMouse.containsMouse ? "#444444" : "#2a2a2a"
-                    border.width: 1 * s
-                    scale: suspendMouse.pressed ? 0.92 : (suspendMouse.containsMouse ? 1.05 : 1.0)
-                    Behavior on color { ColorAnimation { duration: 150 } }
-                    Behavior on border.color { ColorAnimation { duration: 150 } }
-                    Behavior on scale { NumberAnimation { duration: 250; easing.type: Easing.OutBack } }
-                    
-                    Column {
-                        anchors.centerIn: parent
-                        spacing: 2 * s
-                        Text {
-                            text: "Z"
-                            font.family: pfDot.name
-                            font.pixelSize: 36 * s
-                            color: "#ea1821"
-                            anchors.horizontalCenter: parent.horizontalCenter
-                        }
-                        Text {
-                            text: "SLEEP"
-                            font.family: root.sansFont
-                            font.pixelSize: 9 * s
-                            font.bold: true
-                            font.letterSpacing: 1 * s
-                            color: suspendMouse.containsMouse ? "#ffffff" : "#888888"
-                            anchors.horizontalCenter: parent.horizontalCenter
-                        }
-                    }
-                    
-                    MouseArea {
-                        id: suspendMouse
-                        anchors.fill: parent
-                        hoverEnabled: true
-                        cursorShape: Qt.PointingHandCursor
-                        onClicked: if (typeof sddm !== "undefined" && sddm && sddm.suspend) sddm.suspend();
                     }
                 }
             }
