@@ -4,7 +4,8 @@ import Quickshell.Io
 import Quickshell.Services.Pam
 
 // What a theme gets as `lock`:
-//   lock.unlock(password)  check a password; the session's user, always
+//   lock.unlock(password)  check a password; the session's user, always.
+//                          One given during a check waits for it to end
 //   lock.succeeded()       signal: the password was right; the lock ends
 //                          after `unlockDelay` ms (theme.conf), for an
 //                          animation
@@ -31,10 +32,16 @@ Scope {
     signal succeeded()
     signal failed()
 
-    // A new password replaces one still being checked; an empty one is ignored.
+    // A check is never cut short for a newer password: its fail delay (2 s
+    // in pam_unix) is all that slows down guessing. The newest password typed
+    // meanwhile waits for it instead; an empty one is ignored.
     function unlock(password) {
         if (!password) return;
-        if (pam.active) pam.abort();
+        if (pam.active) pam.nextPassword = password;
+        else check(password);
+    }
+
+    function check(password) {
         pam.pendingPassword = password;
         pamWatchdog.restart();
         pam.start();
@@ -45,6 +52,24 @@ Scope {
             console.error("PAM didn't start: is the qylock PAM service installed?");
             failed();
         }
+    }
+
+    // A check ended without unlocking: say so, then check what was typed meanwhile.
+    function checkFailed() {
+        pamWatchdog.stop();
+        pam.pendingPassword = "";
+        failed();
+        const next = pam.nextPassword;
+        pam.nextPassword = "";
+        if (next) check(next);
+    }
+
+    function checkSucceeded() {
+        pamWatchdog.stop();
+        pam.pendingPassword = "";
+        pam.nextPassword = "";
+        fprint.stop();
+        succeeded();
     }
 
     // theme.conf: key=value lines; sections and comments are skipped.
@@ -71,7 +96,9 @@ Scope {
     PamContext {
         id: pam
         config: "qylock"
+        // The password for the check running, until PAM asks for it.
         property string pendingPassword: ""
+        property string nextPassword: ""
 
         // On every message: responseRequiredChanged stays quiet when a prompt
         // follows a prompt.
@@ -93,14 +120,8 @@ Scope {
 
         // Errors also end here, as PamResult.Error.
         onCompleted: (result) => {
-            pamWatchdog.stop();
-            pendingPassword = "";
-            if (result === PamResult.Success) {
-                fprint.stop();
-                root.succeeded();
-            } else {
-                root.failed();
-            }
+            if (result === PamResult.Success) root.checkSucceeded();
+            else root.checkFailed();
         }
     }
 
@@ -109,9 +130,7 @@ Scope {
         enabled: Quickshell.env("QYLOCK_FINGERPRINT") === "1" && !root.preview
         onSucceeded: {
             if (pam.active) pam.abort();
-            pam.pendingPassword = "";
-            pamWatchdog.stop();
-            root.succeeded();
+            root.checkSucceeded();
         }
     }
 
@@ -122,8 +141,7 @@ Scope {
             if (!pam.active) return;
             console.warn("PAM didn't answer within 30 s");
             pam.abort();
-            pam.pendingPassword = "";
-            root.failed();
+            root.checkFailed();
         }
     }
 }

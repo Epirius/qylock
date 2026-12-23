@@ -19,12 +19,15 @@ with subtest("an empty Enter doesn't start PAM"):
     assert failures() == before
     assert hypr_locked()
 
-with subtest("a password typed while the last is still checked replaces it"):
+with subtest("a password typed while the last is still checked waits for it"):
+    before = failures()
     # Themes clear the field on Enter.
     machine.send_chars("wrong\n")
     machine.send_chars("foobar\n")
     wait_locked(False)
     wait_lock_exited()
+    # The first was checked, not cut short by the second.
+    assert failures() == before + 1
 
 with subtest("a prompt after the password gets an empty answer, and fails"):
     target = machine.succeed("readlink /etc/pam.d/qylock").strip()
