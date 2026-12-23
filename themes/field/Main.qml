@@ -1,7 +1,6 @@
 import QtQuick
 import QtQuick.Window
 import Qt5Compat.GraphicalEffects as Gfx
-import Qt.labs.folderlistmodel
 
 Rectangle {
     id: root
@@ -16,8 +15,7 @@ Rectangle {
 
     property real ui: 0
 
-    FolderListModel { id: fontFolder; folder: Qt.resolvedUrl("font"); nameFilters: ["*.ttf", "*.otf"] }
-    FontLoader      { id: mainFont;   source: fontFolder.count > 0 ? "font/" + fontFolder.get(0, "fileName") : "" }
+    FontLoader      { id: mainFont;   source: "font/Orbitron-VariableFont_wght.ttf" }
 
     Component.onCompleted: { fadeAnim.start() }
     NumberAnimation { id: fadeAnim; target: root; property: "ui"; from: 0; to: 1; duration: 1400; easing.type: Easing.OutCubic }

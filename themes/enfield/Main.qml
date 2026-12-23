@@ -1,7 +1,6 @@
 import QtQuick
 import QtQuick.Window
 import Qt5Compat.GraphicalEffects
-import Qt.labs.folderlistmodel
 
 Rectangle {
     id: root
@@ -21,13 +20,7 @@ Rectangle {
     readonly property color accentGlow:    "#c8608080"
 
     // Fonts
-    FolderListModel {
-        id: fontFolder
-        folder: Qt.resolvedUrl("font")
-        nameFilters: ["*.ttf", "*.otf"]
-    }
-
-    FontLoader { id: orbitron; source: fontFolder.count > 0 ? "font/" + fontFolder.get(0, "fileName") : "" }
+    FontLoader { id: orbitron; source: "font/Orbitron-VariableFont_wght.ttf" }
 
     // Boot
     Component.onCompleted: fadeAnim.start()

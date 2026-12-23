@@ -1,7 +1,6 @@
 import QtQuick
 import QtQuick.Window
 import Qt5Compat.GraphicalEffects
-import Qt.labs.folderlistmodel
 
 Rectangle {
     id: root
@@ -11,13 +10,8 @@ Rectangle {
 
     property real ui: 0
 
-    FolderListModel {
-        id: fontFolder
-        folder: Qt.resolvedUrl("font")
-        nameFilters: ["*.ttf", "*.otf"]
-    }
 
-    FontLoader { id: shurikenFont; source: fontFolder.count > 0 ? "font/" + fontFolder.get(0, "fileName") : "" }
+    FontLoader { id: shurikenFont; source: "font/The Last Shuriken.ttf" }
 
     // Animation
     Component.onCompleted: { fadeAnim.start() }

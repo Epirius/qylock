@@ -1,7 +1,6 @@
 import QtQuick
 import QtQuick.Window
 import Qt5Compat.GraphicalEffects
-import Qt.labs.folderlistmodel
 
 // Theme
 Rectangle {
@@ -20,8 +19,7 @@ Rectangle {
     property real ui: 0
 
     // Assets
-    FolderListModel { id: fontFolder; folder: Qt.resolvedUrl("font"); nameFilters: ["*.ttf", "*.otf"] }
-    FontLoader { id: mainFont; source: fontFolder.count > 0 ? "font/" + fontFolder.get(0, "fileName") : "" }
+    FontLoader { id: mainFont; source: "font/Itim-Regular.ttf" }
 
     // Logic
     Component.onCompleted: { fadeAnim.start() }

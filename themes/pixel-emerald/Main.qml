@@ -1,7 +1,6 @@
 import QtQuick
 import QtQuick.Window
 import Qt5Compat.GraphicalEffects
-import Qt.labs.folderlistmodel
 
 // Pixel Emerald
 Rectangle {
@@ -22,8 +21,7 @@ Rectangle {
     readonly property color accentRed:   "#d44040"
     readonly property color accentBlue:  "#4080d0"
 
-    FolderListModel { id: fontFolder; folder: Qt.resolvedUrl("font"); nameFilters: ["*.ttf", "*.otf"] }
-    FontLoader { id: pf; source: fontFolder.count > 0 ? "font/" + fontFolder.get(0, "fileName") : "" }
+    FontLoader { id: pf; source: "font/PixelifySans-Bold.ttf" }
 
     Component.onCompleted: { entryAnim.start() }
     ParallelAnimation {

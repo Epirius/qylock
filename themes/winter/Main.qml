@@ -1,6 +1,5 @@
 import QtQuick
 import Qt5Compat.GraphicalEffects
-import Qt.labs.folderlistmodel
 
 Item {
     id: root
@@ -15,8 +14,7 @@ Item {
     // State
     property bool loginError:   false
 
-    FolderListModel { id: fontFolder; folder: Qt.resolvedUrl("font"); nameFilters: ["*.ttf", "*.otf"] }
-    FontLoader      { id: mainFont;  source: fontFolder.count > 0 ? "font/" + fontFolder.get(0, "fileName") : "" }
+    FontLoader      { id: mainFont;  source: "font/Orbitron-VariableFont_wght.ttf" }
 
     function login() {
         lock.unlock(passInput.text)
