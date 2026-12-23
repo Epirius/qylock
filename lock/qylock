@@ -60,9 +60,6 @@ if [ "$preview" = 1 ]; then
     exec quickshell -p "$dir/shell.qml"
 fi
 
-mkdir -p "$state"
-echo "$theme" >"$state/last"
-
 # One lock at a time: Hyprland lets a second lock client take the session
 # over without telling the first.
 exec 9>"${XDG_RUNTIME_DIR:?}/qylock.lock"
@@ -70,6 +67,9 @@ if ! flock -n 9; then
     echo "qylock: another qylock is running"
     exit 0
 fi
+
+mkdir -p "$state"
+echo "$theme" >"$state/last"
 
 # We hold the lock (fd 9) for as long as quickshell runs, and quickshell
 # doesn't inherit it: a child of its own (a PAM conversation) outliving it
