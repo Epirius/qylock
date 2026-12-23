@@ -1,17 +1,20 @@
 #!/usr/bin/env bash
-# qylock [--theme NAME] [--grace SECONDS] [--preview]
-#
-# Locks the session with a theme from $QYLOCK_THEMES (default: ../themes),
-# chosen at random unless --theme names one; never the same twice in a row.
-# --grace: for SECONDS after locking, any input unlocks without a password.
-# --preview: shows the theme in a window instead of locking.
-#
-# Exits 0 once unlocked (or when another lock holds the session), non-zero
-# when it failed, possibly with the session left locked.
+# The lock screen's launcher: see usage.
 set -euo pipefail
 
 usage() {
-    sed -n '2,10s/^# \{0,1\}//p' "$0" >&2
+    cat >&2 <<'EOF'
+qylock [--theme NAME] [--grace SECONDS] [--preview]
+
+Locks the session with a theme from $QYLOCK_THEMES (default: ../themes),
+chosen at random unless --theme names one; never the same twice in a row.
+--grace: for SECONDS after locking, any input unlocks without a password.
+--preview: shows the theme in a window instead of locking.
+
+Exits 0 once unlocked (or when another lock holds the session), 2 on bad
+arguments, otherwise non-zero when it failed, possibly with the session
+left locked.
+EOF
     exit 2
 }
 
