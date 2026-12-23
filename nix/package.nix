@@ -9,9 +9,6 @@
   gnused,
   hyprland,
   util-linux,
-  # Fonts that can't be committed, by theme: { <theme> = [ ./font.ttf ]; }.
-  # Each theme loads the first font in its font/ folder.
-  fonts ? { },
   # Fingerprint unlock beside the password, through the qylock-fprint PAM
   # service (which the system must provide: pam_fprintd only).
   fingerprint ? false,
@@ -41,17 +38,6 @@ stdenvNoCC.mkDerivation {
 
     mkdir -p $out/share/qylock $out/bin
     cp -r lock themes $out/share/qylock/
-    chmod -R u+w $out/share/qylock/themes
-
-    ${lib.concatStrings (
-      lib.mapAttrsToList (theme: files: ''
-        [ -d $out/share/qylock/themes/${theme} ] || { echo "fonts: no theme ${theme}"; exit 1; }
-        mkdir -p $out/share/qylock/themes/${theme}/font
-        ${lib.concatMapStrings (f: ''
-          cp ${f} "$out/share/qylock/themes/${theme}/font/${baseNameOf f}"
-        '') files}
-      '') fonts
-    )}
 
     # Video needs Qt Multimedia's backend plugin, not only its QML module.
     # hyprctl (shell.qml asks it whether the session is still locked) goes
