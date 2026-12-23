@@ -59,3 +59,17 @@ with subtest("--grace: a key unlocks without a password until it ends"):
     assert hypr_locked()
     machine.screenshot("after-grace")
     unlock_with_password()
+
+with subtest("the launcher holds the single-instance lock, quickshell doesn't"):
+    lock_and_wait("--theme sword")
+    # An fd quickshell had would go to its children (PAM's), which can
+    # outlive it and keep the lock taken.
+    pid = machine.succeed("pgrep -f '[q]uickshell -p'").strip()
+    fds = machine.succeed(f"ls -l /proc/{pid}/fd")
+    print(fds)
+    assert "qylock.lock" not in fds
+    status, out = machine.execute(alice("qylock --theme sword"))
+    print(out)
+    assert status == 0 and "another qylock is running" in out
+    assert machine.succeed("pgrep -f '[q]uickshell -p'").split() == [pid]
+    unlock_with_password()
