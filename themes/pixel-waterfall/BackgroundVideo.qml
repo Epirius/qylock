@@ -8,7 +8,7 @@ Item {
 
     MediaPlayer {
         id: mediaplayer
-        source: config.background || "bg.mp4"
+        source: lock.config.background || "bg.mp4"
         autoPlay: true
         loops: MediaPlayer.Infinite
         videoOutput: videoOutput

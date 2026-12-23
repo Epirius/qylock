@@ -2,7 +2,6 @@ import QtQuick
 import QtQuick.Window
 import Qt5Compat.GraphicalEffects
 import Qt.labs.folderlistmodel
-import SddmComponents 2.0
 
 Rectangle {
     id: root
@@ -11,9 +10,6 @@ Rectangle {
     color: "#0b151f"
 
     readonly property real s: Screen.height / 768
-    property bool isQuickshell: typeof sddm === "undefined" || sddm.hostName === undefined
-    property int sessionIndex: (typeof sessionModel !== "undefined" && sessionModel.lastIndex >= 0) ? sessionModel.lastIndex : 0
-    property int userIndex: (typeof userModel !== "undefined" && userModel.lastIndex >= 0) ? userModel.lastIndex : 0
     property real ui: 0
 
     // Colors
@@ -32,40 +28,6 @@ Rectangle {
     FontLoader {
         id: pf
         source: fontFolder.count > 0 ? "font/" + fontFolder.get(0, "fileName") : ""
-    }
-
-    ListView {
-        id: sessionHelper
-        model: typeof sessionModel !== "undefined" ? sessionModel : null
-        currentIndex: root.sessionIndex
-        opacity: 0
-        width: 100
-        height: 100
-        z: -100
-        delegate: Item {
-            property string sName: model.name || ""
-        }
-    }
-
-    ListView {
-        id: userHelper
-        model: typeof userModel !== "undefined" ? userModel : null
-        currentIndex: root.userIndex
-        opacity: 0
-        width: 100
-        height: 100
-        z: -100
-        delegate: Item {
-            property string uName: model.realName || model.name || ""
-            property string uLogin: model.name || ""
-        }
-    }
-
-    // Autofocus
-    Timer {
-        interval: 300
-        running: true
-        onTriggered: pwd.forceActiveFocus()
     }
 
     Component.onCompleted: {
@@ -177,26 +139,13 @@ Rectangle {
 
             // Username
             Text {
-                text: ((userHelper.currentItem && userHelper.currentItem.uName) ? userHelper.currentItem.uName : (userModel.lastUser || "User")).toUpperCase()
-                color: userMouse.containsMouse ? root.lightCyan : root.cleanWhite
+                text: lock.realName.toUpperCase()
+                color: root.cleanWhite
                 font.family: pf.name
                 font.pixelSize: 22 * s
                 font.letterSpacing: 4 * s
                 font.bold: true
                 anchors.right: parent.right
-
-                MouseArea {
-                    id: userMouse
-                    anchors.fill: parent
-                    hoverEnabled: true
-                    cursorShape: Qt.PointingHandCursor
-                    onClicked: {
-                        if (typeof userModel !== "undefined" && userModel.rowCount() > 0)
-                            root.userIndex = (root.userIndex + 1) % userModel.rowCount()
-                    }
-                }
-
-                Behavior on color { ColorAnimation { duration: 120 } }
             }
 
             // Password
@@ -312,86 +261,15 @@ Rectangle {
         }
     }
 
-    // Actions
-    Row {
-        anchors.top: parent.top
-        anchors.right: parent.right
-        anchors.margins: 40 * s
-        spacing: 16 * s
-        opacity: root.ui
-
-        Repeater {
-            model: [
-                { l: (sessionHelper.currentItem && sessionHelper.currentItem.sName ? sessionHelper.currentItem.sName : "Session").toUpperCase(), a: 2 },
-                { l: "REBOOT", a: 0 },
-                { l: "POWER OFF", a: 1 }
-            ]
-
-            delegate: Item {
-                visible: modelData.a === 2 ? !root.isQuickshell : true
-                width: pmt.implicitWidth + 28 * s
-                height: 30 * s
-
-                Rectangle {
-                    anchors.fill: parent
-                    color: "transparent"
-                    border.color: root.darkTealLine
-                    border.width: 1.5 * s
-                    opacity: pm.containsMouse ? 1.0 : 0.7
-                    Behavior on opacity { NumberAnimation { duration: 120 } }
-
-                    Rectangle {
-                        anchors.fill: parent
-                        anchors.margins: 1.5 * s
-                        color: modelData.a === 2 ? root.lightCyan : root.darkTealLine
-                        opacity: pm.containsMouse ? 0.35 : 0
-                        Behavior on opacity { NumberAnimation { duration: 120 } }
-                    }
-                }
-
-                Text {
-                    id: pmt
-                    anchors.centerIn: parent
-                    text: modelData.l
-                    color: root.cleanWhite
-                    font.family: pf.name
-                    font.pixelSize: 10 * s
-                    font.letterSpacing: 2 * s
-                    font.bold: true
-                }
-
-                MouseArea {
-                    id: pm
-                    anchors.fill: parent
-                    hoverEnabled: true
-                    cursorShape: Qt.PointingHandCursor
-                    onClicked: {
-                        if (modelData.a === 0) {
-                            if (typeof sddm !== "undefined") sddm.reboot()
-                        } else if (modelData.a === 1) {
-                            if (typeof sddm !== "undefined") sddm.powerOff()
-                        } else if (typeof sessionModel !== "undefined" && sessionModel.rowCount() > 0) {
-                            root.sessionIndex = (root.sessionIndex + 1) % sessionModel.rowCount()
-                        }
-                    }
-                }
-            }
-        }
-    }
-
     Connections {
-        target: typeof sddm !== "undefined" ? sddm : null
-        function onLoginFailed() {
+        target: lock
+        function onFailed() {
             errText.text = "ACCESS DENIED";
-            pwd.text = "";
-            pwd.focus = true;
         }
     }
 
     function doLogin() {
-        if (pwd.text.length === 0) return
-        var u = (userHelper.currentItem && userHelper.currentItem.uLogin) ? userHelper.currentItem.uLogin : (typeof userModel !== "undefined" ? userModel.lastUser : "");
-        if (typeof sddm !== "undefined")
-            sddm.login(u, pwd.text, root.sessionIndex)
+        lock.unlock(pwd.text)
+        pwd.text = ""
     }
 }

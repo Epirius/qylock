@@ -2,7 +2,6 @@ import QtQuick
 import QtQuick.Window
 import Qt5Compat.GraphicalEffects
 import Qt.labs.folderlistmodel
-import SddmComponents 2.0
 
 // Pixel Emerald
 Rectangle {
@@ -11,11 +10,7 @@ Rectangle {
     readonly property real s: Screen.height / 768
     id: root; width: Screen.width; height: Screen.height; color: "#2ab8b8"
 
-    property bool isQuickshell: typeof sddm === "undefined" || sddm.hostName === undefined
-    property int sessionIndex: (typeof sessionModel !== "undefined" && sessionModel.lastIndex >= 0) ? sessionModel.lastIndex : 0
-    property int userIndex: userModel.lastIndex >= 0 ? userModel.lastIndex : 0
     property real ui: 0
-    property bool sessionMenuOpen: false
 
     // Colors
     readonly property color emerald:     "#3ec878"
@@ -31,11 +26,6 @@ Rectangle {
 
     FolderListModel { id: fontFolder; folder: Qt.resolvedUrl("font"); nameFilters: ["*.ttf", "*.otf"] }
     FontLoader { id: pf; source: fontFolder.count > 0 ? "font/" + fontFolder.get(0, "fileName") : "" }
-
-    ListView { id: sessionHelper; model: typeof sessionModel !== "undefined" ? sessionModel : null; currentIndex: root.sessionIndex; opacity: 0; width: 100; height: 100; z: -100; delegate: Item { property string sName: model.name || "" } }
-    ListView { id: userHelper; model: typeof userModel !== "undefined" ? userModel : null; currentIndex: root.userIndex; opacity: 0; width: 100; height: 100; z: -100; delegate: Item { property string uName: model.realName || model.name || ""; property string uLogin: model.name || "" } }
-
-    Timer { interval: 300; running: true; onTriggered: pwd.forceActiveFocus() }
 
     Component.onCompleted: { entryAnim.start() }
     ParallelAnimation {
@@ -111,42 +101,6 @@ Rectangle {
         }
     }
 
-    // Power
-    Row {
-        anchors.top: parent.top; anchors.right: parent.right
-        anchors.topMargin: (22 + 18 * root.ui) * s; anchors.rightMargin: 44 * s
-        spacing: 12 * s; opacity: root.ui
-
-        Repeater {
-            model: [{ l: "RESTART", a: 0 }, { l: "POWER OFF", a: 1 }]
-            delegate: Rectangle {
-                width: pwrTxt.implicitWidth + 28 * s; height: 30 * s
-                color: pwrMouse.containsMouse ? root.emeraldDark : root.cardBg
-                radius: 5 * s
-                border.color: pwrMouse.containsMouse ? root.gold : root.emeraldDark
-                border.width: 2 * s
-                Behavior on color { ColorAnimation { duration: 180 } }
-
-                Rectangle { width: parent.width; height: parent.height; x: 2 * s; y: 3 * s; radius: parent.radius; color: "#50000000"; z: -1 }
-
-                Text {
-                    id: pwrTxt; anchors.centerIn: parent; text: modelData.l
-                    color: pwrMouse.containsMouse ? "#ccffee" : root.inkDark
-                    font.family: pf.name; font.pixelSize: 8 * s; font.letterSpacing: 1.5 * s
-                    Behavior on color { ColorAnimation { duration: 180 } }
-                }
-
-                MouseArea {
-                    id: pwrMouse; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
-                    onClicked: {
-                        if (modelData.a === 0) { if (typeof sddm !== "undefined") sddm.reboot() }
-                        else if (modelData.a === 1) { if (typeof sddm !== "undefined") sddm.powerOff() }
-                    }
-                }
-            }
-        }
-    }
-
     // Login
     Item {
         anchors.bottom: parent.bottom; anchors.right: parent.right
@@ -201,8 +155,7 @@ Rectangle {
 
                 Rectangle { anchors.left: parent.left; anchors.verticalCenter: parent.verticalCenter; width: trainerLabel.implicitWidth + 14 * s; height: 18 * s; radius: 3 * s; color: root.emerald; opacity: 0.3 }
                 Text { id: trainerLabel; text: "TRAINER"; anchors.left: parent.left; anchors.leftMargin: 7 * s; anchors.verticalCenter: parent.verticalCenter; color: root.inkMid; font.family: pf.name; font.pixelSize: 8 * s; font.letterSpacing: 1 * s }
-                Text { id: un; width: Math.min(implicitWidth, parent.width - trainerLabel.width - 24 * s); elide: Text.ElideRight; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; text: ((userHelper.currentItem && userHelper.currentItem.uName) ? userHelper.currentItem.uName : (userModel.lastUser || "Trainer")).toUpperCase(); color: root.inkDark; font.family: pf.name; font.pixelSize: 14 * s; font.letterSpacing: 1 * s }
-                MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: { if (typeof userModel !== "undefined" && userModel.rowCount() > 0) root.userIndex = (root.userIndex + 1) % userModel.rowCount() } }
+                Text { id: un; width: Math.min(implicitWidth, parent.width - trainerLabel.width - 24 * s); elide: Text.ElideRight; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; text: lock.realName.toUpperCase(); color: root.inkDark; font.family: pf.name; font.pixelSize: 14 * s; font.letterSpacing: 1 * s }
                 Rectangle { anchors.bottom: parent.bottom; width: parent.width; height: 1 * s; color: root.emerald; opacity: 0.4 }
             }
 
@@ -276,129 +229,13 @@ Rectangle {
         }
     }
 
-    // Session
-    Item {
-        id: sessionWidget
-        anchors.bottom: parent.bottom; anchors.left: parent.left
-        anchors.bottomMargin: (24 + 18 * root.ui) * s; anchors.leftMargin: 44 * s
-        width: 300 * s
-        height: sessionPill.height + sessionDropdown.height
-        opacity: root.ui
-        visible: !root.isQuickshell
-        z: 10
-
-        Item {
-            id: sessionDropdown
-            anchors.bottom: sessionPill.top; anchors.bottomMargin: 4 * s
-            width: parent.width
-            height: root.sessionMenuOpen
-                    ? (36 * s * (typeof sessionModel !== "undefined" ? sessionModel.rowCount() : 0)) + 8 * s
-                    : 0
-            clip: true
-            Behavior on height { NumberAnimation { duration: 340; easing.type: Easing.OutExpo } }
-
-            Rectangle {
-                anchors.fill: parent
-                color: root.cardBg; radius: 6 * s
-                border.color: root.emeraldDark; border.width: 2 * s
-                Rectangle { width: parent.width; height: parent.height; x: 3 * s; y: 4 * s; radius: parent.radius; color: "#60000000"; z: -1 }
-            }
-
-            Rectangle { anchors.left: parent.left; anchors.leftMargin: 8 * s; anchors.top: parent.top; anchors.topMargin: 6 * s; anchors.bottom: parent.bottom; anchors.bottomMargin: 6 * s; width: 2 * s; color: root.emerald; opacity: 0.5; radius: 1 * s }
-
-            Column {
-                anchors.fill: parent
-                anchors.leftMargin: 18 * s; anchors.rightMargin: 10 * s
-                anchors.topMargin: 4 * s; anchors.bottomMargin: 4 * s
-                spacing: 0
-
-                Repeater {
-                    model: typeof sessionModel !== "undefined" ? sessionModel : null
-                    delegate: Item {
-                        width: parent.width; height: 36 * s
-                        property bool isActive: root.sessionIndex === index
-                        property bool hovered: sItemMa.containsMouse
-
-                        Rectangle { anchors.fill: parent; anchors.margins: 2 * s; radius: 4 * s; color: root.emerald; opacity: (isActive || hovered) ? 0.15 : 0; Behavior on opacity { NumberAnimation { duration: 180 } } }
-                        Rectangle { width: 5 * s; height: 5 * s; radius: 2.5 * s; color: root.gold; anchors.left: parent.left; anchors.verticalCenter: parent.verticalCenter; opacity: isActive ? 1 : 0; Behavior on opacity { NumberAnimation { duration: 200 } } }
-
-                        Text {
-                            text: model.name.toUpperCase()
-                            anchors.right: parent.right; anchors.rightMargin: 6 * s; elide: Text.ElideRight
-                            font.family: pf.name; font.pixelSize: 9 * s
-                            font.letterSpacing: (isActive || hovered) ? 2 * s : 1 * s
-                            color: isActive ? root.inkDark : root.inkMid
-                            opacity: (isActive || hovered) ? 1.0 : 0.55
-                            anchors.left: parent.left; anchors.leftMargin: 12 * s
-                            anchors.verticalCenter: parent.verticalCenter
-                            Behavior on opacity { NumberAnimation { duration: 180 } }
-                            Behavior on font.letterSpacing { NumberAnimation { duration: 300; easing.type: Easing.OutQuart } }
-                            Behavior on color { ColorAnimation { duration: 180 } }
-                        }
-
-                        MouseArea { id: sItemMa; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: { root.sessionIndex = index; root.sessionMenuOpen = false } }
-                    }
-                }
-            }
-        }
-
-        Rectangle {
-            id: sessionPill
-            anchors.bottom: parent.bottom
-            width: parent.width; height: 44 * s
-            color: sessMa.containsMouse ? root.cardBg2 : root.cardBg
-            radius: 6 * s
-            border.color: (root.sessionMenuOpen || sessMa.containsMouse) ? root.gold : root.emeraldDark
-            border.width: 2 * s
-            Behavior on color { ColorAnimation { duration: 180 } }
-            Behavior on border.color { ColorAnimation { duration: 180 } }
-
-            Rectangle { width: parent.width; height: parent.height; x: 3 * s; y: 4 * s; radius: parent.radius; color: "#60000000"; z: -1 }
-
-            Rectangle { anchors.left: parent.left; anchors.leftMargin: 10 * s; anchors.verticalCenter: parent.verticalCenter; width: sessLabel.implicitWidth + 14 * s; height: 18 * s; radius: 3 * s; color: root.emerald; opacity: 0.3 }
-            Text { id: sessLabel; text: "SESSION"; anchors.left: parent.left; anchors.leftMargin: 17 * s; anchors.verticalCenter: parent.verticalCenter; color: root.inkMid; font.family: pf.name; font.pixelSize: 8 * s; font.letterSpacing: 1 * s }
-
-            Row {
-                anchors.right: parent.right; anchors.rightMargin: 10 * s
-                anchors.verticalCenter: parent.verticalCenter
-                spacing: 5 * s
-
-                Text {
-                    id: sessionText
-                    width: Math.min(implicitWidth, parent.parent.width - sessLabel.width - 60 * s); elide: Text.ElideRight
-                    text: (sessionHelper.currentItem && sessionHelper.currentItem.sName ? sessionHelper.currentItem.sName : "Default").toUpperCase()
-                    color: (root.sessionMenuOpen || sessMa.containsMouse) ? root.emeraldDark : root.inkDark
-                    font.family: pf.name; font.pixelSize: 11 * s
-                    font.letterSpacing: (root.sessionMenuOpen || sessMa.containsMouse) ? 2 * s : 1 * s
-                    anchors.verticalCenter: parent.verticalCenter
-                    Behavior on color { ColorAnimation { duration: 180 } }
-                    Behavior on font.letterSpacing { NumberAnimation { duration: 300; easing.type: Easing.OutQuart } }
-                }
-
-                Text {
-                    text: "▲"; font.pixelSize: 7 * s; color: root.gold
-                    opacity: (root.sessionMenuOpen || sessMa.containsMouse) ? 1 : 0.4
-                    rotation: root.sessionMenuOpen ? 0 : 180
-                    anchors.verticalCenter: parent.verticalCenter
-                    Behavior on rotation { NumberAnimation { duration: 280; easing.type: Easing.OutCubic } }
-                    Behavior on opacity { NumberAnimation { duration: 180 } }
-                }
-            }
-
-            MouseArea { id: sessMa; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: root.sessionMenuOpen = !root.sessionMenuOpen }
-        }
-    }
-
     Connections {
-        target: typeof sddm !== "undefined" ? sddm : null
-        function onLoginFailed() { err.text = "ACCESS DENIED"; pwd.text = ""; pwd.focus = true }
+        target: lock
+        function onFailed() { err.text = "ACCESS DENIED" }
     }
 
     function doLogin() {
-        if (pwd.text.length === 0) return
-        var u = (userHelper.currentItem && userHelper.currentItem.uLogin)
-                ? userHelper.currentItem.uLogin
-                : (typeof userModel !== "undefined" ? userModel.lastUser : "")
-        if (typeof sddm !== "undefined") sddm.login(u, pwd.text, root.sessionIndex)
+        lock.unlock(pwd.text)
+        pwd.text = ""
     }
 }
