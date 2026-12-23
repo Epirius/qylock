@@ -27,13 +27,6 @@ Rectangle {
         entryAnim.start();
     }
 
-    // Cursor Fix
-    MouseArea {
-        anchors.fill: parent
-        cursorShape: Qt.ArrowCursor
-        z: -1
-    }
-
     FontLoader {
         id: pf
         source: "font/PixelifySans-Bold.ttf"

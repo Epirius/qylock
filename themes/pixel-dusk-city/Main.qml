@@ -3,12 +3,6 @@ import QtQuick.Window
 import Qt5Compat.GraphicalEffects
 
 Rectangle {
-    // Wayland Cursor Fix
-    MouseArea {
-        anchors.fill: parent
-        cursorShape: Qt.ArrowCursor
-        z: -1
-    }
     readonly property real s: Screen.height / 768
     id: root
     width: Screen.width

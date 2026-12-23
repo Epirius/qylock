@@ -5,8 +5,6 @@ import Qt.labs.folderlistmodel
 
 // Pixel Emerald
 Rectangle {
-    MouseArea { anchors.fill: parent; cursorShape: Qt.ArrowCursor; z: -1 }
-
     readonly property real s: Screen.height / 768
     id: root; width: Screen.width; height: Screen.height; color: "#2ab8b8"
 

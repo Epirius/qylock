@@ -44,13 +44,6 @@ Rectangle {
         easing.type: Easing.OutCubic
     }
 
-    // Cursor Fix
-    MouseArea {
-        anchors.fill: parent
-        cursorShape: Qt.ArrowCursor
-        z: -1
-    }
-
     Loader {
         anchors.fill: parent
         sourceComponent: lock.background

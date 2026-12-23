@@ -121,13 +121,15 @@ ShellRoot {
             id: contentRoot
             anchors.fill: parent
 
-            // Absorbs clicks and gestures the theme doesn't handle.
+            // Absorbs clicks and gestures the theme doesn't handle. Its cursor
+            // is the one wherever the theme's items set none.
             PinchHandler { target: null }
             WheelHandler { target: null }
             MouseArea {
                 anchors.fill: parent
                 acceptedButtons: Qt.AllButtons
                 hoverEnabled: true
+                cursorShape: Qt.ArrowCursor
                 onWheel: (wheel) => { wheel.accepted = true }
             }
 

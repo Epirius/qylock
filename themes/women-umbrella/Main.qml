@@ -5,12 +5,6 @@ import Qt.labs.folderlistmodel
 
 // Theme
 Rectangle {
-    // Wayland Cursor Fix
-    MouseArea {
-        anchors.fill: parent
-        cursorShape: Qt.ArrowCursor
-        z: -1
-    }
     id: root
     width: Screen.width; height: Screen.height
     readonly property real s: height / 768
