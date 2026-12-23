@@ -26,6 +26,24 @@ with subtest("a password typed while the last is still checked replaces it"):
     wait_locked(False)
     wait_lock_exited()
 
+with subtest("a prompt after the password gets an empty answer, and fails"):
+    target = machine.succeed("readlink /etc/pam.d/qylock").strip()
+    # pam_stress asks for a password of its own after pam_unix, and fails.
+    pam = machine.succeed("grep -o '/nix/store/[^ ]*/lib/security' /etc/pam.d/qylock | head -1").strip()
+    machine.succeed(
+        f"rm /etc/pam.d/qylock; printf '%s\\n' "
+        f"'auth required {pam}/pam_unix.so' 'auth required {pam}/pam_stress.so fail_1' >/etc/pam.d/qylock"
+    )
+    start_lock("--theme sword")
+    wait_locked()
+    machine.sleep(5)
+    machine.send_chars("foobar\n")
+    machine.wait_until_succeeds("grep 'PAM asked for more than the password' /tmp/qylock.log", timeout=timedelta(seconds=20))
+    machine.sleep(3)
+    assert hypr_locked()
+    machine.succeed(f"rm /etc/pam.d/qylock; ln -s {target} /etc/pam.d/qylock")
+    unlock_with_password()
+
 with subtest("without its PAM service it fails, and stays locked"):
     target = machine.succeed("readlink /etc/pam.d/qylock").strip()
     machine.succeed("rm /etc/pam.d/qylock")

@@ -73,15 +73,17 @@ Scope {
         config: "qylock"
         property string pendingPassword: ""
 
-        onResponseRequiredChanged: {
+        // On every message: responseRequiredChanged stays quiet when a prompt
+        // follows a prompt.
+        onPamMessage: {
             if (!responseRequired) return;
             if (pendingPassword === "") {
-                // A second prompt (e.g. an expired password asking for a new
-                // one): nothing to answer it with.
+                // A prompt after the password, from another module in the
+                // stack (a one-time code, say): nothing to answer it with.
+                // An empty answer lets PAM fail by itself, fail delay
+                // included; aborting would skip the delay.
                 console.warn("PAM asked for more than the password:", message);
-                abort();
-                pamWatchdog.stop();
-                root.failed();
+                respond("");
                 return;
             }
             const password = pendingPassword;
