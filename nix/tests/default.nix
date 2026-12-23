@@ -10,6 +10,7 @@ let
 in
 pkgs.lib.genAttrs [
   "launcher"
+  "fingerprint"
   "lifecycle"
   "pam"
   "unlock"

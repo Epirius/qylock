@@ -12,12 +12,16 @@ import Quickshell.Services.Pam
 //   lock.busy              a password is being checked
 //   lock.user              the login name; lock.realName: the user's name
 //   lock.config            theme.conf's keys, as strings
+//   lock.fingerprint       .enabled, .status (off, listening, failed,
+//                          exhausted, unavailable), .failedRounds: see
+//                          Fingerprint.qml; a match also emits succeeded()
 // The shell gives the theme focus: a theme marks its password field
 // `focus: true` and never takes focus itself, except on a click.
 Scope {
     id: root
 
     property string themePath: ""
+    property bool preview: false
 
     readonly property string user: Quickshell.env("USER") || ""
     readonly property string realName: {
@@ -29,6 +33,7 @@ Scope {
     }
     readonly property var config: parse(themeConf.text())
     readonly property bool busy: pam.active
+    readonly property var fingerprint: fprint
 
     signal succeeded()
     signal failed()
@@ -101,8 +106,23 @@ Scope {
         onCompleted: (result) => {
             pamWatchdog.stop();
             pendingPassword = "";
-            if (result === PamResult.Success) root.succeeded();
-            else root.failed();
+            if (result === PamResult.Success) {
+                fprint.stop();
+                root.succeeded();
+            } else {
+                root.failed();
+            }
+        }
+    }
+
+    Fingerprint {
+        id: fprint
+        enabled: Quickshell.env("QYLOCK_FINGERPRINT") === "1" && !root.preview
+        onSucceeded: {
+            if (pam.active) pam.abort();
+            pam.pendingPassword = "";
+            pamWatchdog.stop();
+            root.succeeded();
         }
     }
 

@@ -31,6 +31,7 @@ ShellRoot {
     Lock {
         id: lock
         themePath: shellRoot.themePath
+        preview: shellRoot.preview
     }
 
     function unlock(delay) {
@@ -157,6 +158,47 @@ ShellRoot {
                     }
                     onPressed: shellRoot.unlock(0)
                     onWheel: shellRoot.unlock(0)
+                }
+            }
+
+            // Over every theme: what a fingerprint did, when it didn't unlock.
+            Rectangle {
+                id: fingerprintHint
+                property bool recent: false
+                readonly property bool exhausted: lock.fingerprint.status === "exhausted"
+                anchors.horizontalCenter: parent.horizontalCenter
+                anchors.bottom: parent.bottom
+                anchors.bottomMargin: 28
+                width: hintText.implicitWidth + 36
+                height: hintText.implicitHeight + 18
+                radius: height / 2
+                color: "#a6000000"
+                border.color: "#33ffffff"
+                opacity: recent || exhausted ? 1 : 0
+                visible: opacity > 0
+                Behavior on opacity { NumberAnimation { duration: 250 } }
+
+                Text {
+                    id: hintText
+                    anchors.centerIn: parent
+                    color: "#ffb4ab"
+                    font.pixelSize: 14
+                    text: fingerprintHint.exhausted
+                        ? "Too many fingerprint tries: use your password"
+                        : "Fingerprint not recognised"
+                }
+
+                Timer {
+                    id: hintTimer
+                    interval: 3000
+                    onTriggered: fingerprintHint.recent = false
+                }
+                Connections {
+                    target: lock.fingerprint
+                    function onFailedRoundsChanged() {
+                        fingerprintHint.recent = true;
+                        hintTimer.restart();
+                    }
                 }
             }
 

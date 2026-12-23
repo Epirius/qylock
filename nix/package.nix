@@ -12,6 +12,9 @@
   # Fonts that can't be committed, by theme: { star-rail = [ ./font.ttf ]; }.
   # Each theme loads the first font in its font/ folder.
   fonts ? { },
+  # Fingerprint unlock beside the password, through the qylock-fprint PAM
+  # service (which the system must provide: pam_fprintd only).
+  fingerprint ? false,
 }:
 let
   qtModules = with qt6; [
@@ -64,7 +67,8 @@ stdenvNoCC.mkDerivation {
         ]
       } \
       --prefix QML2_IMPORT_PATH : ${lib.makeSearchPath "lib/qt-6/qml" qtModules} \
-      --prefix QT_PLUGIN_PATH : ${lib.makeSearchPath "lib/qt-6/plugins" qtModules}
+      --prefix QT_PLUGIN_PATH : ${lib.makeSearchPath "lib/qt-6/plugins" qtModules} \
+      ${lib.optionalString fingerprint "--set-default QYLOCK_FINGERPRINT 1"}
 
     runHook postInstall
   '';
