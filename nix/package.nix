@@ -7,6 +7,7 @@
   coreutils,
   findutils,
   gnused,
+  hyprland,
   systemd,
   util-linux,
   # Fonts that can't be committed, by theme: { <theme> = [ ./font.ttf ]; }.
@@ -55,6 +56,8 @@ stdenvNoCC.mkDerivation {
     )}
 
     # Video needs Qt Multimedia's backend plugin, not only its QML module.
+    # hyprctl (shell.qml asks it whether the session is still locked) goes
+    # last: the user's own matches the Hyprland that's running.
     makeWrapper $out/share/qylock/lock/qylock $out/bin/qylock \
       --prefix PATH : ${
         lib.makeBinPath [
@@ -66,6 +69,7 @@ stdenvNoCC.mkDerivation {
           util-linux
         ]
       } \
+      --suffix PATH : ${lib.makeBinPath [ hyprland ]} \
       --prefix QML2_IMPORT_PATH : ${lib.makeSearchPath "lib/qt-6/qml" qtModules} \
       --prefix QT_PLUGIN_PATH : ${lib.makeSearchPath "lib/qt-6/plugins" qtModules} \
       ${lib.optionalString fingerprint "--set-default QYLOCK_FINGERPRINT 1"}
