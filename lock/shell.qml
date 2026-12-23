@@ -4,14 +4,18 @@ import Quickshell.Io
 import Quickshell.Wayland
 import "./shim"
 
+// Started by qylock, which passes the theme and options in QYLOCK_*.
+//
 // Exit status: 0 once unlocked, by us or by another lock client, or when the
 // compositor refused the lock. 1 when it failed, possibly while holding the
 // lock, which then stays locked until another lock client takes over.
 ShellRoot {
     id: shellRoot
 
-    property string activeTheme: Quickshell.env("QS_THEME") || "nier-automata"
-    property string themePath: Quickshell.env("QS_THEME_PATH") || (Quickshell.shellDir + "/themes_link/" + activeTheme)
+    readonly property string activeTheme: Quickshell.env("QYLOCK_THEME") || ""
+    readonly property string themePath: Quickshell.env("QYLOCK_THEME_PATH") || ""
+    // The theme in a window, without locking.
+    readonly property bool preview: Quickshell.env("QYLOCK_PREVIEW") === "1"
 
     readonly property var sddm: sddmShim.sddm
     readonly property var config: sddmShim.config
@@ -44,6 +48,7 @@ ShellRoot {
     Timer {
         id: unlockTimer
         onTriggered: {
+            if (shellRoot.preview) Qt.exit(0);
             lock.locked = false;
             quitTimer.start();
         }
@@ -83,27 +88,45 @@ ShellRoot {
 
     // Hyprland ignores a lock request while another is still being set up.
     Timer {
-        running: !lock.secure && !shellRoot.authenticated
+        running: !shellRoot.preview && !lock.secure && !shellRoot.authenticated
         interval: 10000
         onTriggered: shellRoot.fail("The compositor never confirmed the lock")
     }
 
+    // What every lock surface (and the preview window) shows.
     Component {
-        id: themeComponent
-        Loader {
-            anchors.fill: parent
-            source: "file://" + shellRoot.themePath + "/Main.qml"
+        id: content
 
-            onLoaded: item.forceActiveFocus()
-            onStatusChanged: {
-                if (status === Loader.Error) shellRoot.fail("Failed to load theme: " + source);
+        Item {
+            id: contentRoot
+            anchors.fill: parent
+
+            // Absorbs clicks and gestures the theme doesn't handle.
+            PinchHandler { target: null }
+            WheelHandler { target: null }
+            MouseArea {
+                anchors.fill: parent
+                acceptedButtons: Qt.AllButtons
+                hoverEnabled: true
+                onWheel: (wheel) => { wheel.accepted = true }
+            }
+
+            Loader {
+                id: theme
+                anchors.fill: parent
+                source: "file://" + shellRoot.themePath + "/Main.qml"
+
+                onLoaded: item.forceActiveFocus()
+                onStatusChanged: {
+                    if (status === Loader.Error) shellRoot.fail("Failed to load theme: " + source);
+                }
             }
         }
     }
 
     WlSessionLock {
         id: lock
-        locked: true
+        locked: !shellRoot.preview
 
         // Without our unlock: the compositor refused the lock (another lock
         // client holds the session) or ended it. Staying would leave a process
@@ -119,21 +142,27 @@ ShellRoot {
             WlSessionLockSurface {
                 color: "black"
 
-                // Absorb unhandled gestures
-                PinchHandler { target: null }
-                WheelHandler { target: null }
-
-                MouseArea {
-                    anchors.fill: parent
-                    acceptedButtons: Qt.AllButtons
-                    hoverEnabled: true
-                    onWheel: (wheel) => { wheel.accepted = true }
-                }
-
                 Loader {
                     anchors.fill: parent
-                    sourceComponent: themeComponent
+                    sourceComponent: content
                 }
+            }
+        }
+    }
+
+    LazyLoader {
+        active: shellRoot.preview
+
+        FloatingWindow {
+            title: "qylock: " + shellRoot.activeTheme
+            implicitWidth: 1280
+            implicitHeight: 800
+            color: "black"
+            onClosed: Qt.exit(0)
+
+            Loader {
+                anchors.fill: parent
+                sourceComponent: content
             }
         }
     }

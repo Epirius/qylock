@@ -1,7 +1,7 @@
 boot()
 assert not hypr_locked()
 
-start_lock("pixel-dusk-city")
+start_lock("--theme pixel-dusk-city")
 wait_locked()
 machine.sleep(5)  # the theme fades in
 machine.screenshot("locked")

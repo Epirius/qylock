@@ -1,0 +1,52 @@
+def unlock_with_password() -> None:
+    machine.send_chars("foobar\n")
+    wait_locked(False)
+    machine.wait_until_fails("pgrep -f '[q]uickshell -p'", timeout=timedelta(seconds=15))
+
+
+def lock_and_wait(args: str, env: str = "") -> None:
+    machine.succeed(alice(f"{env} qylock {args} >/tmp/qylock.log 2>&1 &"))
+    wait_locked()
+    machine.sleep(3)
+
+
+def theme_used(log: str = "/tmp/qylock.log") -> str:
+    return machine.succeed(f"sed -n 's/^qylock: theme //p' {log}").strip()
+
+
+boot()
+
+# The launcher, not the themes, is under test: themes known to take a typed
+# password straight away in the VM.
+themes = ["pixel-dusk-city", "sword"]
+machine.succeed(
+    "mkdir /tmp/pool && cd /tmp/pool && "
+    + " ".join(f"ln -s $(dirname $(readlink -f $(command -v qylock)))/../share/qylock/themes/{t} {t};" for t in themes)
+)
+
+with subtest("without --theme it picks a theme at random, never the same twice in a row"):
+    used = []
+    for i in range(3):
+        lock_and_wait("", env="QYLOCK_THEMES=/tmp/pool")
+        used.append(theme_used())
+        print(machine.succeed("cat /tmp/qylock.log"))
+        machine.screenshot(f"random-{i}")
+        unlock_with_password()
+    print(used)
+    assert all(t in themes for t in used)
+    assert used[0] != used[1] and used[1] != used[2]  # so both were picked
+
+with subtest("bad arguments exit 2 without locking"):
+    assert machine.execute(alice("qylock --theme"))[0] == 2
+    assert machine.execute(alice("qylock --nope"))[0] == 2
+    assert not hypr_locked()
+
+with subtest("--preview shows the theme in a window without locking"):
+    machine.succeed(alice("qylock --preview --theme sword >/tmp/preview.log 2>&1 &"))
+    machine.wait_until_succeeds(alice("hyprctl --instance 0 clients | grep 'qylock: sword'"), timeout=timedelta(seconds=30))
+    machine.sleep(5)
+    assert not hypr_locked()
+    machine.screenshot("preview")
+    machine.send_chars("foobar\n")
+    machine.wait_until_fails("pgrep -f '[q]uickshell -p'", timeout=timedelta(seconds=15))
+    assert not hypr_locked()

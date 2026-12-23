@@ -5,6 +5,8 @@
   quickshell,
   qt6,
   coreutils,
+  findutils,
+  gnused,
   systemd,
   util-linux,
   # Fonts that can't be committed, by theme: { star-rail = [ ./font.ttf ]; }.
@@ -55,6 +57,8 @@ stdenvNoCC.mkDerivation {
         lib.makeBinPath [
           quickshell
           coreutils
+          findutils
+          gnused
           systemd
           util-linux
         ]

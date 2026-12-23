@@ -9,6 +9,7 @@ let
     };
 in
 pkgs.lib.genAttrs [
+  "launcher"
   "lifecycle"
   "pam"
   "unlock"

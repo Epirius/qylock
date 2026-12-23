@@ -11,7 +11,7 @@ def unlock() -> None:
 boot()
 
 with subtest("passwords are checked by the qylock PAM service"):
-    start_lock("sword")
+    start_lock("--theme sword")
     wait_locked()
     machine.sleep(5)
     machine.send_chars("wrong\n")
@@ -36,7 +36,7 @@ with subtest("a password typed while the last is still checked replaces it"):
 with subtest("without its PAM service it fails, and stays locked"):
     target = machine.succeed("readlink /etc/pam.d/qylock").strip()
     machine.succeed("rm /etc/pam.d/qylock")
-    start_lock("sword")
+    start_lock("--theme sword")
     wait_locked()
     machine.sleep(5)
     machine.send_chars("foobar\n")

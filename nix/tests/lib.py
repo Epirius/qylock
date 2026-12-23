@@ -20,10 +20,15 @@ def hypr_locked() -> bool:
 
 def wait_locked(locked: bool = True, timeout: int = 30) -> None:
     want = "true" if locked else "false"
-    machine.wait_until_succeeds(
-        alice(f"[ $(hyprctl --instance 0 locked) = {want} ]"),
-        timeout=timedelta(seconds=timeout),
-    )
+    try:
+        machine.wait_until_succeeds(
+            alice(f"[ $(hyprctl --instance 0 locked) = {want} ]"),
+            timeout=timedelta(seconds=timeout),
+        )
+    except Exception:
+        machine.screenshot("wait-locked-failed")
+        print(machine.execute("cat /tmp/qylock.log")[1])
+        raise
 
 
 def lock_running() -> bool:
