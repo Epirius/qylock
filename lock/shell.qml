@@ -11,6 +11,8 @@ import Quickshell.Wayland
 // which then stays locked until another lock client takes over.
 ShellRoot {
     id: shellRoot
+    // A reload would start over: `authenticated` reset, grace again.
+    settings.watchFiles: false
 
     readonly property string activeTheme: Quickshell.env("QYLOCK_THEME") || ""
     readonly property string themePath: Quickshell.env("QYLOCK_THEME_PATH") || ""
