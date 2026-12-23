@@ -230,7 +230,7 @@ Item {
                         Text {
                             id: userNameDisplay
                             width: Math.min(implicitWidth, parent.width - 60 * s); elide: Text.ElideRight
-                            text: lock.realName.toUpperCase()
+                            text: lock.user.toUpperCase()
                             font {
                                 family: mainFont.name
                                 pixelSize: 34 * s

@@ -98,7 +98,7 @@ Rectangle {
             width: parent.width; spacing: 24 * s
 
             // Username with arrows
-            Text { text: lock.realName.toUpperCase(); color: "white"; font.family: pf.name; font.pixelSize: 24 * s; font.letterSpacing: 4 * s }
+            Text { text: lock.user.toUpperCase(); color: "white"; font.family: pf.name; font.pixelSize: 24 * s; font.letterSpacing: 4 * s }
 
             // Password Field
             Item {

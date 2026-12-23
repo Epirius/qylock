@@ -116,7 +116,7 @@ Item {
                             anchors.centerIn: parent; spacing: 2 * s
                             Text { anchors.horizontalCenter: parent.horizontalCenter; text: "USER"; font.family: mainFont.name; font.pixelSize: 10 * s; font.letterSpacing: 4 * s; color: root.textSecondary; opacity: 0.8 }
                             Text {
-                                text: lock.realName.toUpperCase()
+                                text: lock.user.toUpperCase()
                                 font.family: mainFont.name; font.pixelSize: 18 * s; font.letterSpacing: 3 * s; font.weight: Font.Bold; color: root.textPrimary; anchors.horizontalCenter: parent.horizontalCenter
                             }
                         }

@@ -73,7 +73,7 @@ Rectangle {
 
         Text {
             anchors.right: parent.right
-            text: lock.realName
+            text: lock.user
             color: "white"; font.family: shurikenFont.name; font.pixelSize: 22 * s; font.letterSpacing: 2 * s
         }
 

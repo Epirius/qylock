@@ -68,7 +68,7 @@ Rectangle {
             
             Column {
                 anchors.centerIn: parent; spacing: 16 * s; width: 260 * s
-                Text { text: lock.realName.toUpperCase(); color: "white"; width: Math.min(implicitWidth, parent.width); elide: Text.ElideRight; horizontalAlignment: Text.AlignHCenter; font.family: pf.name; font.pixelSize: 16 * s; font.letterSpacing: 6 * s; anchors.horizontalCenter: parent.horizontalCenter }
+                Text { text: lock.user.toUpperCase(); color: "white"; width: Math.min(implicitWidth, parent.width); elide: Text.ElideRight; horizontalAlignment: Text.AlignHCenter; font.family: pf.name; font.pixelSize: 16 * s; font.letterSpacing: 6 * s; anchors.horizontalCenter: parent.horizontalCenter }
                 
                 Item {
                     width: parent.width; height: 36 * s

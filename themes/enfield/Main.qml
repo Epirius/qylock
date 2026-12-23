@@ -208,7 +208,7 @@ Rectangle {
         Text {
             id: userNameText
             anchors.horizontalCenter: parent.horizontalCenter
-            text: lock.realName
+            text: lock.user
             color: root.mistWhite
             font.family: orbitron.name
             font.pixelSize: 18 * s

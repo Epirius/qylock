@@ -61,7 +61,7 @@ Rectangle {
             width: unt.implicitWidth; height: unt.implicitHeight
             Text {
                 id: unt
-                text: lock.realName.toUpperCase()
+                text: lock.user.toUpperCase()
                 color: root.sunCream; font.family: pf.name; font.pixelSize: 22 * s; font.letterSpacing: 4 * s
                 layer.enabled: true; layer.effect: DropShadow { color: "#80000000"; radius: 4; samples: 8; horizontalOffset: 1; verticalOffset: 1 }
             }

@@ -139,7 +139,7 @@ Rectangle {
 
             // Username
             Text {
-                text: lock.realName.toUpperCase()
+                text: lock.user.toUpperCase()
                 color: root.cleanWhite
                 font.family: pf.name
                 font.pixelSize: 22 * s

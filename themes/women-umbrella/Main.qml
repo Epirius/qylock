@@ -82,7 +82,7 @@ Rectangle {
             // User
             Text {
                 anchors.horizontalCenter: parent.horizontalCenter
-                text: lock.realName.toUpperCase()
+                text: lock.user.toUpperCase()
                 color: root.cInk; font.family: mainFont.name; font.pixelSize: 18 * s; font.letterSpacing: 4 * s
             }
 

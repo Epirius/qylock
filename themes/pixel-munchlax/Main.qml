@@ -78,7 +78,7 @@ Rectangle {
                 Text { text: un.text; color: "#80000000"; font: un.font; x: 2*s; y: 2*s }
                 Text {
                     id: un
-                    text: lock.realName.toUpperCase()
+                    text: lock.user.toUpperCase()
                     color: root.mCream; font.family: pf.name; font.pixelSize: 22 * s; font.letterSpacing: 4 * s
                 }
             }

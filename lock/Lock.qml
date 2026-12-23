@@ -10,7 +10,7 @@ import Quickshell.Services.Pam
 //                          animation
 //   lock.failed()          signal: wrong, or the check failed
 //   lock.busy              a password is being checked
-//   lock.user              the login name; lock.realName: the user's name
+//   lock.user              the login name, what themes show
 //   lock.config            theme.conf's keys, as strings
 //   lock.fingerprint       .enabled, .status (off, listening, failed,
 //                          exhausted, unavailable), .failedRounds: see
@@ -24,13 +24,6 @@ Scope {
     property bool preview: false
 
     readonly property string user: Quickshell.env("USER") || ""
-    readonly property string realName: {
-        for (const line of passwd.text().split("\n")) {
-            const fields = line.split(":");
-            if (fields[0] === user) return fields[4].split(",")[0] || user;
-        }
-        return user;
-    }
     readonly property var config: parse(themeConf.text())
     readonly property bool busy: pam.active
     readonly property var fingerprint: fprint
@@ -72,12 +65,6 @@ Scope {
         path: root.themePath ? root.themePath + "/theme.conf" : ""
         blockLoading: true
         printErrors: false
-    }
-
-    FileView {
-        id: passwd
-        path: "/etc/passwd"
-        blockLoading: true
     }
 
     // The user is the one we run as: PamContext's default when none is set.

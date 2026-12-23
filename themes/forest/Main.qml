@@ -175,12 +175,12 @@ Item {
                 anchors.left: parent.left; anchors.top: parent.top; anchors.leftMargin: 20 * s; anchors.topMargin: 15 * s; height: 45 * s; spacing: 15 * s
                 Rectangle {
                     width: 45 * s; height: 45 * s; radius: 22.5 * s; color: root.accentColor; anchors.verticalCenter: parent.verticalCenter
-                    Text { anchors.centerIn: parent; text: lock.realName.charAt(0).toUpperCase(); font.pixelSize: 18 * s; font.weight: Font.Black; color: "#0d1b0d" }
+                    Text { anchors.centerIn: parent; text: lock.user.charAt(0).toUpperCase(); font.pixelSize: 18 * s; font.weight: Font.Black; color: "#0d1b0d" }
                 }
                 Column {
                     anchors.verticalCenter: parent.verticalCenter
                     Text { text: "WELCOME BACK"; font.family: mainFont.name; font.pixelSize: 12 * s; color: "white"; opacity: 0.5; font.letterSpacing: 2 * s }
-                    Text { text: lock.realName.toUpperCase(); font.family: mainFont.name; font.pixelSize: 22 * s; font.weight: Font.Bold; color: "white"; font.letterSpacing: 1 * s }
+                    Text { text: lock.user.toUpperCase(); font.family: mainFont.name; font.pixelSize: 22 * s; font.weight: Font.Bold; color: "white"; font.letterSpacing: 1 * s }
                 }
             }
         }

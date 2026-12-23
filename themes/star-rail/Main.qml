@@ -127,7 +127,7 @@ Rectangle {
             Column {
                 anchors.left: avatarFrame.right; anchors.leftMargin: 12 * s; anchors.verticalCenter: parent.verticalCenter; spacing: 1 * s
                 Text {
-                    text: lock.realName.toUpperCase()
+                    text: lock.user.toUpperCase()
                     font.family: mainFont.name; font.pixelSize: 18 * s; font.bold: true; color: "white"; font.letterSpacing: 0.4 * s
                     width: Math.min(implicitWidth, parent.parent.width - 76 * s); elide: Text.ElideRight
                 }

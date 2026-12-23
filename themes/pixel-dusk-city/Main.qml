@@ -135,7 +135,7 @@ Rectangle {
 
             // Current User
                 Text {
-                    text: lock.realName.toUpperCase()
+                    text: lock.user.toUpperCase()
                     color: root.textWhite; font.family: pfBold.name; font.pixelSize: 17 * s; font.letterSpacing: 4 * s
                     anchors.horizontalCenter: parent.horizontalCenter
                 }

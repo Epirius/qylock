@@ -29,7 +29,7 @@ says to push):
   `--theme`, `--grace`, `--preview`; bad arguments exit 2).
 - `lock/shell.qml`: the session lock, grace, the fingerprint hint.
 - `lock/Lock.qml`: what themes get as `lock` (header comment: `unlock()`,
-  `succeeded`/`failed`, `busy`, `user`/`realName`, `config` from
+  `succeeded`/`failed`, `busy`, `user` (shown as the name), `config` from
   `theme.conf` through `FileView`, `fingerprint`). Themes mark their
   password field `focus: true` and never take focus themselves (only on a
   click): the shell gives focus through `focus: true` down its loaders,

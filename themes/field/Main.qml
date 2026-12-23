@@ -75,7 +75,7 @@ Rectangle {
         // Username
         Text {
             anchors.right: parent.right
-            text: lock.realName.toLowerCase()
+            text: lock.user.toLowerCase()
             color: cWhite
             font.family: mainFont.name; font.pixelSize: 22 * s
             font.weight: Font.Light; font.letterSpacing: 3 * s

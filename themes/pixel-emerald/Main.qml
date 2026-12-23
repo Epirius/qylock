@@ -155,7 +155,7 @@ Rectangle {
 
                 Rectangle { anchors.left: parent.left; anchors.verticalCenter: parent.verticalCenter; width: trainerLabel.implicitWidth + 14 * s; height: 18 * s; radius: 3 * s; color: root.emerald; opacity: 0.3 }
                 Text { id: trainerLabel; text: "TRAINER"; anchors.left: parent.left; anchors.leftMargin: 7 * s; anchors.verticalCenter: parent.verticalCenter; color: root.inkMid; font.family: pf.name; font.pixelSize: 8 * s; font.letterSpacing: 1 * s }
-                Text { id: un; width: Math.min(implicitWidth, parent.width - trainerLabel.width - 24 * s); elide: Text.ElideRight; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; text: lock.realName.toUpperCase(); color: root.inkDark; font.family: pf.name; font.pixelSize: 14 * s; font.letterSpacing: 1 * s }
+                Text { id: un; width: Math.min(implicitWidth, parent.width - trainerLabel.width - 24 * s); elide: Text.ElideRight; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; text: lock.user.toUpperCase(); color: root.inkDark; font.family: pf.name; font.pixelSize: 14 * s; font.letterSpacing: 1 * s }
                 Rectangle { anchors.bottom: parent.bottom; width: parent.width; height: 1 * s; color: root.emerald; opacity: 0.4 }
             }
 

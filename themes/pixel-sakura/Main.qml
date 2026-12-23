@@ -157,7 +157,7 @@ Rectangle {
             anchors.horizontalCenter: parent.horizontalCenter
 
             Text {
-                text: lock.realName.toUpperCase()
+                text: lock.user.toUpperCase()
                 width: Math.min(implicitWidth, parent.width); elide: Text.ElideRight
                 horizontalAlignment: Text.AlignHCenter
                 color: root.slateDark
