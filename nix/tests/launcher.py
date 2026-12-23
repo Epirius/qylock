@@ -39,6 +39,7 @@ with subtest("without --theme it picks a theme at random, never the same twice i
 with subtest("bad arguments exit 2 without locking"):
     assert machine.execute(alice("qylock --theme"))[0] == 2
     assert machine.execute(alice("qylock --nope"))[0] == 2
+    assert machine.execute(alice("qylock --grace soon"))[0] == 2
     assert not hypr_locked()
 
 with subtest("--preview shows the theme in a window without locking"):
@@ -50,3 +51,17 @@ with subtest("--preview shows the theme in a window without locking"):
     machine.send_chars("foobar\n")
     machine.wait_until_fails("pgrep -f '[q]uickshell -p'", timeout=timedelta(seconds=15))
     assert not hypr_locked()
+
+with subtest("--grace: a key unlocks without a password until it ends"):
+    lock_and_wait("--theme sword --grace 60")
+    machine.send_chars("x")
+    wait_locked(False)
+    machine.wait_until_fails("pgrep -f '[q]uickshell -p'", timeout=timedelta(seconds=15))
+
+    lock_and_wait("--theme sword --grace 1")
+    # Typed into the password field: a wrong password.
+    machine.send_chars("x\n")
+    machine.sleep(3)
+    assert hypr_locked()
+    machine.screenshot("after-grace")
+    unlock_with_password()

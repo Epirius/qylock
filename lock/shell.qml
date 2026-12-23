@@ -16,6 +16,10 @@ ShellRoot {
     readonly property string themePath: Quickshell.env("QYLOCK_THEME_PATH") || ""
     // The theme in a window, without locking.
     readonly property bool preview: Quickshell.env("QYLOCK_PREVIEW") === "1"
+    // --grace: for this many seconds after locking, any key, click or pointer
+    // movement unlocks without a password.
+    readonly property int grace: parseInt(Quickshell.env("QYLOCK_GRACE")) || 0
+    property bool inGrace: grace > 0
 
     readonly property var sddm: sddmShim.sddm
     readonly property var config: lock.config
@@ -40,15 +44,24 @@ ShellRoot {
         lock: lock
     }
 
+    function unlock(delay) {
+        if (authenticated) return;
+        authenticated = true;
+        inGrace = false;
+        unlockTimer.interval = delay;
+        unlockTimer.start();
+    }
+
     Connections {
         target: lock
-        function onSucceeded() {
-            if (shellRoot.authenticated) return;
-            shellRoot.authenticated = true;
-            // Lets the theme play its unlock animation.
-            unlockTimer.interval = parseInt(lock.config.unlockDelay) || 100;
-            unlockTimer.start();
-        }
+        // Lets the theme play its unlock animation.
+        function onSucceeded() { shellRoot.unlock(parseInt(lock.config.unlockDelay) || 100); }
+    }
+
+    Timer {
+        running: shellRoot.inGrace
+        interval: shellRoot.grace * 1000
+        onTriggered: shellRoot.inGrace = false
     }
 
     Timer {
@@ -127,6 +140,42 @@ ShellRoot {
                 focus: true
                 onStatusChanged: {
                     if (status === Loader.Error) shellRoot.fail("Failed to load theme: " + source);
+                }
+            }
+
+            // Over the theme during grace, with the keys: the theme's password
+            // field gets them back when grace ends (it keeps its focus within
+            // the theme, so this is all it takes).
+            Item {
+                id: graceInput
+                anchors.fill: parent
+                visible: shellRoot.inGrace
+                Keys.onPressed: (event) => {
+                    event.accepted = true;
+                    shellRoot.unlock(0);
+                }
+
+                MouseArea {
+                    anchors.fill: parent
+                    acceptedButtons: Qt.AllButtons
+                    hoverEnabled: true
+                    // The first position comes from the surface appearing
+                    // under the pointer, not from it moving.
+                    property point start: Qt.point(-1, -1)
+                    onPositionChanged: (mouse) => {
+                        if (start.x < 0) start = Qt.point(mouse.x, mouse.y);
+                        else if (Math.hypot(mouse.x - start.x, mouse.y - start.y) > 10) shellRoot.unlock(0);
+                    }
+                    onPressed: shellRoot.unlock(0)
+                    onWheel: shellRoot.unlock(0)
+                }
+            }
+
+            Component.onCompleted: if (shellRoot.inGrace) graceInput.focus = true
+            Connections {
+                target: shellRoot
+                function onInGraceChanged() {
+                    if (!shellRoot.inGrace) theme.focus = true;
                 }
             }
         }
