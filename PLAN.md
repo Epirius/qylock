@@ -36,7 +36,7 @@ Committed on `main`, oldest first (pushed up to the last-of-us removal):
   `lock/shell.qml`, `nix/tests/launcher.py`. Not pushed yet. `--grace` was
   dropped before committing (see step 3).
 
-21 themes remain. Only `star-rail` is missing its font (DIN Next, one
+20 themes remain. Only `star-rail` is missing its font (DIN Next, one
 `.ttf`; Felix supplies it through alv-nix). Upstream's other proprietary
 fonts belonged to removed themes.
 

@@ -26,7 +26,7 @@ The name under each preview is what `qylock --theme` takes; `qylock
 <tr><td align="center"><img src="themes/pixel-hollowknight/preview.jpg" width="260"><br><code>pixel-hollowknight</code></td><td align="center"><img src="themes/pixel-munchlax/preview.jpg" width="260"><br><code>pixel-munchlax</code></td><td align="center"><img src="themes/pixel-night-city/preview.jpg" width="260"><br><code>pixel-night-city</code></td></tr>
 <tr><td align="center"><img src="themes/pixel-rainyroom/preview.jpg" width="260"><br><code>pixel-rainyroom</code></td><td align="center"><img src="themes/pixel-sakura/preview.jpg" width="260"><br><code>pixel-sakura</code></td><td align="center"><img src="themes/pixel-skyscrapers/preview.jpg" width="260"><br><code>pixel-skyscrapers</code></td></tr>
 <tr><td align="center"><img src="themes/pixel-waterfall/preview.jpg" width="260"><br><code>pixel-waterfall</code></td><td align="center"><img src="themes/star-rail/preview.jpg" width="260"><br><code>star-rail</code></td><td align="center"><img src="themes/sword/preview.jpg" width="260"><br><code>sword</code></td></tr>
-<tr><td align="center"><img src="themes/winter/preview.jpg" width="260"><br><code>winter</code></td><td align="center"><img src="themes/women-umbrella/preview.jpg" width="260"><br><code>women-umbrella</code></td><td align="center"><img src="themes/wuwa/preview.jpg" width="260"><br><code>wuwa</code></td></tr>
+<tr><td align="center"><img src="themes/winter/preview.jpg" width="260"><br><code>winter</code></td><td align="center"><img src="themes/women-umbrella/preview.jpg" width="260"><br><code>women-umbrella</code></td></tr>
 </table>
 
 ## Credits
@@ -56,7 +56,6 @@ contributors. Wallpapers and fonts, as credited upstream:
 | Sword | [WallsFlow](https://wallsflow.com/live-wallpapers/anime/761-silent-katana-forest-samurai-live-wallpaper.html) | The Last Shuriken |
 | Winter | [MoeWalls](https://moewalls.com/landscape/winter-forest-snow-live-wallpaper/) | Orbitron |
 | Women · Umbrella | [MoeWalls](https://moewalls.com/anime/women-with-umbrella-live-wallpaper/) | Itim |
-| Wuthering Waves | [YouTube](https://www.youtube.com/watch?v=xKKqi1zLrZ4) | Orbitron |
 
 ## License
 
