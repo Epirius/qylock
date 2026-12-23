@@ -2,7 +2,6 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 import Quickshell.Wayland
-import "./shim"
 
 // Started by qylock, which passes the theme and options in QYLOCK_*.
 //
@@ -21,11 +20,6 @@ ShellRoot {
     readonly property int grace: parseInt(Quickshell.env("QYLOCK_GRACE")) || 0
     property bool inGrace: grace > 0
 
-    readonly property var sddm: sddmShim.sddm
-    readonly property var config: lock.config
-    readonly property var userModel: sddmShim.userModel
-    readonly property var sessionModel: sddmShim.sessionModel
-    readonly property var keyboard: sddmShim.keyboard
     property bool authenticated: false
 
     function fail(reason) {
@@ -37,11 +31,6 @@ ShellRoot {
     Lock {
         id: lock
         themePath: shellRoot.themePath
-    }
-
-    SddmShim {
-        id: sddmShim
-        lock: lock
     }
 
     function unlock(delay) {

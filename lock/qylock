@@ -68,6 +68,5 @@ fi
 
 export QYLOCK_THEME=$theme QYLOCK_THEME_PATH=$themes/$theme
 export QYLOCK_PREVIEW=$preview QYLOCK_GRACE=$grace
-export QML2_IMPORT_PATH=$dir/imports${QML2_IMPORT_PATH:+:$QML2_IMPORT_PATH}
 
 exec quickshell -p "$dir/shell.qml"
