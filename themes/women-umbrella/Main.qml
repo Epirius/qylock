@@ -2,7 +2,6 @@ import QtQuick
 import QtQuick.Window
 import Qt5Compat.GraphicalEffects
 import Qt.labs.folderlistmodel
-import SddmComponents 2.0
 
 // Theme
 Rectangle {
@@ -24,22 +23,13 @@ Rectangle {
     readonly property color cGlass:  "#20000000"
 
     // State
-    property bool isQuickshell: typeof sddm === "undefined" || sddm.hostName === undefined
-    property int sessionIndex: (typeof sessionModel !== "undefined" && sessionModel.lastIndex >= 0) ? sessionModel.lastIndex : 0
-    property int userIndex: (typeof userModel !== "undefined" && userModel.lastIndex >= 0) ? userModel.lastIndex : 0
     property real ui: 0
 
     // Assets
     FolderListModel { id: fontFolder; folder: Qt.resolvedUrl("font"); nameFilters: ["*.ttf", "*.otf"] }
     FontLoader { id: mainFont; source: fontFolder.count > 0 ? "font/" + fontFolder.get(0, "fileName") : "" }
-    TextConstants { id: textConstants }
-
-    // Helpers
-    ListView { id: sessionHelper; model: typeof sessionModel !== "undefined" ? sessionModel : null; currentIndex: root.sessionIndex; opacity: 0; width: 1; height: 1; delegate: Item { property string sName: model.name || "" } }
-    ListView { id: userHelper; model: typeof userModel !== "undefined" ? userModel : null; currentIndex: root.userIndex; opacity: 0; width: 1; height: 1; delegate: Item { property string uName: model.realName || model.name || ""; property string uLogin: model.name || "" } }
 
     // Logic
-    Timer { interval: 300; running: true; onTriggered: pwd.forceActiveFocus() }
     Component.onCompleted: { fadeAnim.start() }
     NumberAnimation { id: fadeAnim; target: root; property: "ui"; from: 0; to: 1; duration: 1500; easing.type: Easing.OutCubic }
 
@@ -91,11 +81,9 @@ Rectangle {
 
             // User
             Text {
-                id: userDisp; anchors.horizontalCenter: parent.horizontalCenter
-                text: ((userHelper.currentItem && userHelper.currentItem.uName) ? userHelper.currentItem.uName : (typeof userModel !== "undefined" ? userModel.lastUser : "user")).toUpperCase()
-                color: userMa.containsMouse ? root.cPink : root.cInk; font.family: mainFont.name; font.pixelSize: 18 * s; font.letterSpacing: 4 * s
-                Behavior on color { ColorAnimation { duration: 200 } }
-                MouseArea { id: userMa; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: { if (typeof userModel !== "undefined") root.userIndex = (root.userIndex + 1) % userModel.rowCount() } }
+                anchors.horizontalCenter: parent.horizontalCenter
+                text: lock.realName.toUpperCase()
+                color: root.cInk; font.family: mainFont.name; font.pixelSize: 18 * s; font.letterSpacing: 4 * s
             }
 
             // Input
@@ -135,43 +123,17 @@ Rectangle {
                 text: ""; color: root.cPink; font.family: mainFont.name; font.pixelSize: 12 * s; font.letterSpacing: 1 * s
                 visible: text !== ""
             }
-
-            // Actions
-            Row {
-                anchors.horizontalCenter: parent.horizontalCenter; spacing: 25 * s
-                Repeater {
-                    model: [
-                        { l: "SESSION", a: 0 },
-                        { l: "REBOOT", a: 1 },
-                        { l: "POWER", a: 2 }
-                    ]
-                    delegate: Text {
-                        text: (modelData.a === 0 && sessionHelper.currentItem) ? sessionHelper.currentItem.sName.toUpperCase() : modelData.l
-                        color: actMa.containsMouse ? root.cPink : root.cSub; font.family: mainFont.name; font.pixelSize: 11 * s; font.letterSpacing: 2 * s
-                        Behavior on color { ColorAnimation { duration: 200 } }
-                        MouseArea {
-                            id: actMa; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
-                            onClicked: {
-                                if (modelData.a === 0) { if (typeof sessionModel !== "undefined") root.sessionIndex = (root.sessionIndex + 1) % sessionModel.rowCount() }
-                                else if (modelData.a === 1) { if (typeof sddm !== "undefined") sddm.reboot() }
-                                else if (modelData.a === 2) { if (typeof sddm !== "undefined") sddm.powerOff() }
-                            }
-                        }
-                    }
-                }
-            }
         }
     }
 
     // Wiring
     Connections {
-        target: typeof sddm !== "undefined" ? sddm : null
-        function onLoginFailed() { errorMsg.text = "try again"; pwd.text = ""; pwd.focus = true }
+        target: lock
+        function onFailed() { errorMsg.text = "try again" }
     }
 
     function doLogin() {
-        if (pwd.text.length === 0) return
-        var u = (userHelper.currentItem && userHelper.currentItem.uLogin) ? userHelper.currentItem.uLogin : (typeof userModel !== "undefined" ? userModel.lastUser : "")
-        if (typeof sddm !== "undefined") sddm.login(u, pwd.text, root.sessionIndex)
+        lock.unlock(pwd.text)
+        pwd.text = ""
     }
 }
